@@ -1,16 +1,15 @@
 # DBA Garage scripts
 
-Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, monitoring, security and backup scripts for SQL Server, PostgreSQL and MySQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
+Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, monitoring, security and backup scripts for SQL Server and PostgreSQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
 
 
-Browse scripts by database: [SQL Server](sqlserver/), [PostgreSQL](postgres/), or [MySQL](mysql/). See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
 
 ## Platforms
 
 - SQL Server
 - PostgreSQL
-- MySQL
 
 ## Folder layout
 
@@ -24,8 +23,6 @@ sqlserver/
   performance/
   security/
 postgres/
-  (same task folders)
-mysql/
   (same task folders)
 ```
 
