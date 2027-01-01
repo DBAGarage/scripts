@@ -32,6 +32,16 @@ class Catalog(RepoCase):
         self.assertEqual(blocked["perms"], "VIEW SERVER STATE")
         self.assertEqual(site["vacuum-one-table"]["safety"], "write")
 
+    def test_a_file_name_used_on_both_platforms_gets_a_platform_prefix(self):
+        self.write("sqlserver/monitoring/active-queries.sql", fixture_text("valid", "tsql-read-only.sql"))
+        self.write("postgres/monitoring/active-queries.sql", fixture_text("valid", "pgsql-makes-changes.sql"))
+        entries, _ = catalog.build_catalog(self.root)
+        ids = [e["id"] for e in catalog.unique_ids(entries)]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("sqlserver-active-queries", ids)
+        self.assertIn("postgres-active-queries", ids)
+        self.assertIn("blocked-sessions", ids)
+
     def test_contact_details_are_never_listed(self):
         entries, _ = catalog.build_catalog(self.root)
         text = json.dumps(entries) + catalog.markdown(entries) + json.dumps([catalog.site_entry(e) for e in entries])
