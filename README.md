@@ -2,7 +2,7 @@
 
 Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, monitoring, security and backup scripts for SQL Server and PostgreSQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
 
-Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). To contribute, start with the [how-to guide](docs/how-to-contribute.md) or the shorter [CONTRIBUTING.md](CONTRIBUTING.md).
+Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). To contribute, start with the [how-to guide](docs/how-to-contribute.md) or the shorter [CONTRIBUTING.md](CONTRIBUTING.md). The [wiki](https://github.com/DBAGarage/scripts/wiki) has a short map that points to the same guides.
 
 ## Platforms and languages
 

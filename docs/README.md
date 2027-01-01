@@ -26,4 +26,4 @@ These guides cover contributing to DBA Garage, how scripts are reviewed and chec
 
 ## Other files
 
-The [README](../README.md) is the front page, [CONTRIBUTING](../CONTRIBUTING.md) is the short version of how to contribute, the [security policy](../SECURITY.md) says how to report a vulnerability, and the [code of conduct](../CODE_OF_CONDUCT.md) says how people are expected to treat each other.
+The [README](../README.md) is the front page, [CONTRIBUTING](../CONTRIBUTING.md) is the short version of how to contribute, the [security policy](../SECURITY.md) says how to report a vulnerability, and the [code of conduct](../CODE_OF_CONDUCT.md) says how people are expected to treat each other. The [wiki](https://github.com/DBAGarage/scripts/wiki) has a home page that points here.

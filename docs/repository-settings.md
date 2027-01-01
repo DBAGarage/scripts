@@ -59,7 +59,11 @@ People who have only read access, including people invited to look at a private 
 
 ### Plan and visibility limits
 
-Branch rulesets, required status checks and code owner reviews are used on this repository while it's private, and the launch checklist records that they were applied and tested. Other features depend on the repository being public, and are listed in the next section. The ruleset counts an approval from anyone with write access, which is why the "Risky change approval" check keeps its own shorter list of designated reviewers for flagged changes.
+Branch rulesets, required status checks and code owner reviews work on this repository while it's private, on GitHub's Team plan. The ruleset was applied, read back, and a direct push to the main branch was refused with a message that a pull request and both checks are needed. Other features depend on the repository being public, and are listed in the next section. The ruleset counts an approval from anyone with write access, which is why the "Risky change approval" check keeps its own shorter list of designated reviewers for flagged changes.
+
+GitHub adds one more rule parameter by default, which asks for an extra approval on pull requests that Copilot opens without a person attached to them. It doesn't affect pull requests from people, and it's fine to leave on.
+
+Anyone with the admin role can use the bypass, not only the owner. The owner should check who holds that role, and give it only to people who are meant to be able to merge without a review.
 
 ## What can only be done once the repository is public
 
@@ -72,6 +76,8 @@ Branch rulesets, required status checks and code owner reviews are used on this 
 
 ## The wiki
 
-The canonical how-to lives in the repository, in the docs folder, so it's reviewed like code and can't go out of date on its own. The wiki is switched on, and its home page only links to the guide. GitHub can't create a wiki page from the API, and the wiki's Git repository doesn't exist until the first page is saved in the web interface, so a maintainer has to create the first page by hand.
+The canonical how-to lives in the repository, in the docs folder, so it's reviewed like code and can't go out of date on its own. The wiki is switched on and its home page is a short map that links to the guides, so anyone who lands there is sent to the right place. The home page lives in the wiki's own Git repository, which is separate from this one, so changes to it aren't reviewed through a pull request here. Keep it to links and a few sentences so it has nothing to fall out of date.
 
-An open wiki can be edited by anyone who can see it when the repository is public, unless editing is limited to collaborators. Restrict wiki editing to collaborators in the repository settings before launch, or keep the wiki disabled, so that it can't be used to post spam or misleading instructions.
+GitHub can't create a wiki page from its API, and the wiki's Git repository doesn't exist until the first page is saved in the web interface, so a maintainer saved the first page by hand. After that the home page could be updated with Git like any other repository.
+
+An open wiki can be edited by anyone who can see it when the repository is public, unless editing is limited to collaborators. Restrict wiki editing to collaborators in the repository settings before launch, or keep the wiki disabled, so that it can't be used to post spam or misleading instructions. GitHub doesn't expose that setting through its API, so it has to be checked in the web interface.

@@ -8,18 +8,18 @@ This is the list to work through before the repository goes public. It links the
 |---|---|---|---|
 | #4 | Launch scope | Recommendation prepared on the issue. | The owner picks the scope. |
 | #5 | History and content review | Every branch and the whole history were scanned, and issues and pull requests were read. Nothing sensitive was found. | The owner reviews the findings and picks who signs off. |
-| #6 | Branch protection | The ruleset is designed and documented, with its single maintainer limit. | The owner accepts the limit, and adds a second maintainer when possible. |
+| #6 | Branch protection | The ruleset is applied and tested, with its single maintainer limit written down. | The owner accepts the limit, and adds a second maintainer when possible. |
 | #7 | Security policy | The policy is written and uses private vulnerability reporting. | A real security contact, and turning reporting on at launch. |
 | #8 | Safety rules | [Script safety rules](script-safety-rules.md). | Nothing. |
 | #9 | Review checklist | [Review and testing checklist](review-checklist.md). | Nothing. |
-| #10 | CI and risky change approval | [Automated checks](automated-checks.md), with tests. | A second designated reviewer, so that the approval can cover the owner's own changes. |
+| #10 | CI and risky change approval | [Automated checks](automated-checks.md), with tests. The approval check failed on a test pull request until an approval was possible, as described in the section on pull request tests below. | A second designated reviewer, so that the approval can cover the owner's own changes. |
 | #11 | Secret scanning and dependencies | [Repository settings](repository-settings.md). | The owner accepts the remaining gaps. |
 | #12 | Community | README, CONTRIBUTING, the code of conduct and [scope and triage](triage-and-labels.md). | A real contact for conduct reports. |
 | #13 | Licensing and rights | [Licensing and attribution](licensing-and-attribution.md). | The owner confirms the copyright holder and the rights questions. |
 | #14 | This checklist | It's here. | The go or no-go decision. |
 | #15 | Templates | Script templates and issue forms. | Nothing. |
-| #16 | Pull request template | The pull request template. | Nothing. |
-| #17 | How-to | [How to contribute](how-to-contribute.md), kept in the repository, with the wiki as a pointer. | Create the wiki home page by hand. |
+| #16 | Pull request template | The pull request template, tried with a script change and a documentation-only change. | Nothing. |
+| #17 | How-to | [How to contribute](how-to-contribute.md), kept in the repository, with a wiki home page that points to it. | Restrict wiki editing to collaborators. |
 
 ## Settings that were applied and checked
 
@@ -31,8 +31,9 @@ These were applied with the repository administrator account and read back from 
 - [x] The default workflow token is read only, and workflows can't approve pull requests.
 - [x] Branches are deleted after a pull request merges.
 - [x] Labels for the status flow, platform and approval notes exist.
+- [x] The wiki is on, and its home page points to the guides in the repository.
 
-The branch ruleset is applied last, after the setup pull request merges, because it can stop the maintainers' own merges. The steps and the result are recorded in the section on the main branch ruleset below.
+The branch ruleset was applied last, after the setup pull request merged, because it can stop the maintainers' own merges. The steps and the result are recorded in the section on the main branch ruleset below.
 
 ## Things that can't be turned on yet
 
@@ -41,17 +42,31 @@ These depend on the repository being public, or on a person using the web interf
 - [ ] Turn on private vulnerability reporting. GitHub doesn't offer it for a private repository, and SECURITY.md relies on it.
 - [ ] Set the approval for workflows from fork pull requests to all outside contributors.
 - [ ] Check that forking is available after the repository is public.
-- [ ] Create the first wiki page from the web interface, paste the text from the how-to pointer, and restrict wiki editing to collaborators. GitHub can't create a wiki page through its API.
+- [ ] Restrict wiki editing to collaborators in the repository settings. GitHub doesn't expose this setting through its API.
 - [ ] Open a pull request from a fork of the public repository and check that both checks run without secrets and with a read-only token. This can't be tested while forking is off.
 
 ## The main branch ruleset
 
-- [ ] The ruleset is applied and its settings are read back from GitHub.
-- [ ] A direct push to the main branch is refused.
-- [ ] A pull request can't be merged without the checks, the approval and the code owner review, and the result is recorded here.
+- [x] The ruleset is applied, and its settings were read back from GitHub.
+- [x] A direct push to the main branch is refused, with a message that a pull request and both checks are required.
+- [x] A pull request is blocked until the checks, the approval and the code owner review are in place. The pull request that recorded these results was merged with the administrator bypass, which also shows that the bypass works.
+- [ ] Confirm who holds the admin role. Anyone with it can use the bypass.
+
+## What was tried in pull requests
+
+The pull request template and the approval check were tried on real pull requests, so that what is written in the guides has been seen working.
+
+- A pull request that changed only an issue form and a test passed both checks, because it had no script in it. The pull request that recorded these results changed only documentation, and it passed both checks as well.
+- GitHub's API reports the pull request template as detected for the repository. Seeing it pre-filled in the web form for a new pull request needs a signed-in browser, so it's worth a quick look at launch.
+- A draft pull request that added a script with the label Makes changes passed the "Check scripts" check and failed the "Risky change approval" check. The message named the file, the reason, and the commit that needed an approval. It was closed without merging.
+- A comment review on that pull request started the approval check again and it still failed, so only an approving review counts. An attempt to approve it as its own author was refused by GitHub, which is the single maintainer limit in practice.
+- The path where a designated reviewer other than the author approves the latest commit could not be tried, because there is only one designated reviewer. It is covered by the unit tests and should be tried for real when a second reviewer is added.
+- A pull request from a fork could not be tried, because forking is off while the repository is private.
 
 ## Things to tidy before launch
 
+- [ ] Look at the issue chooser page at /issues/new/choose in a browser that's signed in, and confirm that both forms are listed and blank issues are off. GitHub's API doesn't list issue forms, so this can only be confirmed by looking. The first version of the script request form had an unquoted Yes in a dropdown, which GitHub reads as a boolean, and it was fixed in a later pull request, so the page is worth one look.
+- [ ] A third-party status called continuous-integration/jenkins/pr-merge appears on pull requests and fails with "This commit cannot be built". It doesn't come from this repository's workflows and isn't required, but it will confuse contributors. Remove the webhook or the integration that posts it, or fix its job, before launch.
 - [ ] Delete the old branch copilot/setup-dba-scripts-repo. It still contains the MySQL folders that were removed from the main branch, and anyone who clones the public repository would see them.
 - [ ] Confirm that the person with admin access who isn't a member of the organization should keep it.
 - [ ] Decide whether the personal email addresses in the author lines of old commits are acceptable. Git history can't be changed without rewriting it, so this is better decided now than after launch.
