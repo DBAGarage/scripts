@@ -8,6 +8,7 @@
 #
 # Teams are not supported, because the read-only token that the check runs with cannot list
 # team members. Use individual usernames. Everyone listed should have write access to the
-# repository, and a second name is needed before the maintainers can approve each other's work.
+# repository, and should also be listed in .github/CODEOWNERS.
 
 amyabelsql
+jakeabel

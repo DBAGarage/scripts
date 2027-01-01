@@ -22,7 +22,7 @@ Secret scanning covers the repository content, and it can't see a secret that is
 
 ### Who watches the alerts
 
-Alerts go to people with admin access to the repository, and the repository owner is responsible for them. The owner should confirm that email notifications for security alerts are on, and should name a backup once there is a second maintainer.
+Alerts go to people with admin access to the repository, and the repository owner is responsible for them. The owner should confirm that email notifications for security alerts are on, and should name a backup now that there is a second maintainer.
 
 To handle a finding without exposing it, follow these steps. Don't paste the value into an issue, a comment or a chat. Revoke or rotate the secret first. Then close the alert with the reason "revoked", and leave a short note that says what was rotated and when, with no value in it. If a secret was committed by a contributor, contact them through a private channel.
 
@@ -51,9 +51,11 @@ A branch ruleset is what turns the checks and the reviews into rules that can't 
 - The "Check scripts" and "Risky change approval" checks have to pass.
 - Repository administrators can bypass the rules, but only by way of a pull request. That is a deliberate escape hatch for a single-maintainer project, and anyone using it should say why in the pull request.
 
-### The single maintainer limit
+### Two maintainers, and the limit that remains
 
-GitHub doesn't let a person approve their own pull request, and the ruleset requires an approval. With one maintainer, every pull request from that person is blocked until another person with write access reviews it, or the administrator bypass is used. The documents say this plainly so nobody is surprised. The way out is to add a second maintainer with write access, add them to .github/CODEOWNERS and .github/designated-reviewers.txt, and stop using the bypass for anything but emergencies.
+GitHub doesn't let a person approve their own pull request, and the ruleset requires an approval. The repository has two maintainers, amyabelsql and jakeabel, who are both listed in .github/CODEOWNERS and .github/designated-reviewers.txt, so each can review what the other sends. A pull request from either one is still blocked until the other approves it, or the administrator bypass is used, and the bypass should be kept for emergencies and explained in the pull request. If a third maintainer joins, add them to both files in the same pull request.
+
+Write access has to come from somewhere that will last. jakeabel currently has it because the organization's default repository permission is admin, and lowering that default, which the launch checklist recommends, would take it away and leave the code owner rule with nobody to satisfy it. For that reason jakeabel was also added to the repository as a collaborator with write access, and that direct access stays when the default is lowered.
 
 People who have only read access, including people invited to look at a private repository, can comment on pull requests, but their approvals don't count toward the required review.
 
