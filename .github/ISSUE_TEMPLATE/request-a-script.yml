@@ -1,0 +1,104 @@
+name: Request a script
+description: Suggest a script for the collection
+title: "Script request: "
+labels: ["script request", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. A maintainer will read it and add a label. Please don't include passwords, keys, real server names or real data anywhere in this form. If you've found a security problem, use the private report form linked on the issue chooser page instead.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Which database should the script work with?
+      options:
+        - SQL Server
+        - PostgreSQL
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Task area
+      description: This decides which folder the script goes in.
+      options:
+        - Backup
+        - Maintenance
+        - Monitoring
+        - Performance
+        - Security
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What should the script do?
+      description: Describe the job in a few sentences, for example "show the last time each database was backed up".
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions it needs to work on
+      description: For example SQL Server 2016 and later, or PostgreSQL 12 and later.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Preferred language
+      options:
+        - No preference
+        - T-SQL
+        - PostgreSQL SQL or PL/pgSQL
+        - PowerShell
+        - Bash
+        - Python
+    validations:
+      required: true
+  - type: dropdown
+    id: changes
+    attributes:
+      label: Should it only read, or change things too?
+      description: Scripts that only read are labeled Read-only. Scripts that can change anything are labeled Makes changes and always show a preview first.
+      options:
+        - Only read
+        - Make changes
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: changes_detail
+    attributes:
+      label: If it makes changes, what should it change?
+      description: For example delete, update, insert, drop, truncate, alter, permissions, configuration or dynamic SQL.
+  - type: textarea
+    id: output
+    attributes:
+      label: What output do you expect?
+      description: The columns or messages you'd like to see. Use made up values, not real data.
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Permissions and dependencies you know about
+      description: For example the dbatools or SqlServer PowerShell modules, a SQL Server feature, a PostgreSQL extension such as pg_stat_statements, or the permission it would need.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to write it?
+      options:
+        - Yes
+        - Yes, with some help
+        - No, I'd just like it to exist
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you submit
+      options:
+        - label: I haven't included passwords, keys, real server names or real data.
+          required: true

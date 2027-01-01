@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-case-conflict
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # The same checker that runs in CI. It needs only Python 3.9 or newer and installs nothing.
+  - repo: local
+    hooks:
+      - id: check-scripts
+        name: Check scripts (headers, risky operations, forbidden files, secrets)
+        entry: python tools/check_scripts.py
+        language: python
+        pass_filenames: true

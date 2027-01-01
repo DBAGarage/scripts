@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability or a conduct concern
+    url: https://github.com/DBAGarage/scripts/security/advisories/new
+    about: Please use this private form and not a public issue. For a conduct concern, start the title with "Conduct report".
+  - name: Read the contributor guide
+    url: https://github.com/DBAGarage/scripts/blob/main/docs/how-to-contribute.md
+    about: Steps for sending a script, from choosing work to getting it merged.

@@ -1,0 +1,13 @@
+# GitHub usernames whose approval counts for the "Risky change approval" check.
+# One name per line. Lines that start with # are comments.
+#
+# Scripts that change data or settings, and scripts the checker could not read, need an
+# approving review from someone on this list. The pull request author cannot approve their
+# own pull request, and the check reads this file from the base branch, so a pull request
+# cannot add its own author here.
+#
+# Teams are not supported, because the read-only token that the check runs with cannot list
+# team members. Use individual usernames. Everyone listed should have write access to the
+# repository, and a second name is needed before the maintainers can approve each other's work.
+
+amyabelsql

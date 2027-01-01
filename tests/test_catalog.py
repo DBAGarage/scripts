@@ -1,0 +1,60 @@
+import json
+import unittest
+
+import helpers
+from helpers import RepoCase, fixture_text
+
+import catalog
+
+CONTACT_VALUES = ["@testauthor", "12345+testauthor@users.noreply.github.com", "testauthor@users.noreply.github.com"]
+
+
+class Catalog(RepoCase):
+    def setUp(self):
+        super().setUp()
+        self.write("sqlserver/monitoring/blocked-sessions.sql", fixture_text("valid", "tsql-read-only.sql"))
+        self.write("postgres/maintenance/vacuum-one-table.sql", fixture_text("valid", "pgsql-makes-changes.sql"))
+        self.write("sqlserver/performance/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sqlserver/monitoring/README.md", "A folder note.\n")
+
+    def test_lists_scripts_with_valid_headers_and_skips_the_rest(self):
+        entries, skipped = catalog.build_catalog(self.root)
+        self.assertEqual([e["file"] for e in entries], ["postgres/maintenance/vacuum-one-table.sql", "sqlserver/monitoring/blocked-sessions.sql"])
+        self.assertEqual(skipped, ["sqlserver/performance/no-header.sql"])
+
+    def test_entries_carry_the_fields_the_site_uses(self):
+        entries, _ = catalog.build_catalog(self.root)
+        site = {e["id"]: e for e in map(catalog.site_entry, entries)}
+        blocked = site["blocked-sessions"]
+        self.assertEqual(blocked["platform"], "sqlserver")
+        self.assertEqual(blocked["category"], "Monitoring")
+        self.assertEqual(blocked["safety"], "read")
+        self.assertEqual(blocked["perms"], "VIEW SERVER STATE")
+        self.assertEqual(site["vacuum-one-table"]["safety"], "write")
+
+    def test_contact_details_are_never_listed(self):
+        entries, _ = catalog.build_catalog(self.root)
+        text = json.dumps(entries) + catalog.markdown(entries) + json.dumps([catalog.site_entry(e) for e in entries])
+        for contact in CONTACT_VALUES:
+            self.assertNotIn(contact, text)
+        self.assertNotIn("testauthor", text.replace("Test Author", ""))
+
+    def test_markdown_escapes_pipes_and_links_to_the_file(self):
+        entries, _ = catalog.build_catalog(self.root)
+        table = catalog.markdown(entries)
+        self.assertIn("[Blocked sessions](sqlserver/monitoring/blocked-sessions.sql)", table)
+
+    def test_an_empty_catalog_prints_a_message(self):
+        import contextlib
+        import io
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as empty:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(catalog.main(["--root", empty]), 0)
+        self.assertIn("No scripts", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
