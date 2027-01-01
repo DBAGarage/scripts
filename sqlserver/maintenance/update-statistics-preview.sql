@@ -15,7 +15,7 @@ Expected output: The command that was built, and a message when it runs.
 Risks: Updating statistics can invalidate cached plans. Run it outside busy hours.
 Original source: None
 Original license: Not applicable
-Last updated date: 2026-06-01
+Last updated date: 2027-01-02
 */
 
 SET NOCOUNT ON;
