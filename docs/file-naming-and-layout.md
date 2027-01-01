@@ -21,7 +21,7 @@ A script belongs to one platform. If an idea works on both, write one script for
 
 Every folder name is lowercase, and a name with more than one word joins them with a hyphen, the same way file names do. The platform folders are sql-server and postgres, and not sqlserver, SQLServer, sql_server or PostgreSQL. The topic folders follow the same rule, for example health-checks and always-on. The checker tells you which spelling to use if you try another one.
 
-There are three reasons for this. Linux is case sensitive and Windows and macOS aren't, so SQLServer and sql-server are two folders on the build server and one folder on your laptop, and a script can look fine on your computer and end up in the wrong place in the pull request. Capital letters also allow two spellings of the same folder, which is how a repository ends up with two of them. The website links to these paths too, so a folder name is part of what it depends on, and one spelling means one link.
+There are three reasons for this. Linux is case sensitive and Windows and macOS aren't, so SQL-Server and sql-server are two folders on the build server and one folder on your laptop, and a script can look fine on your computer and end up in the wrong place in the pull request. Capital letters also allow two spellings of the same folder, which is how a repository ends up with two of them. The website links to these paths too, so a folder name is part of what it depends on, and one spelling means one link.
 
 The postgres folder isn't called postgresql because postgres is the short name people type, as in the psql client and the postgres user.
 
