@@ -1,0 +1,72 @@
+name: Report a problem
+description: Report a problem with a script, a safety label or the documentation
+title: "Problem: "
+labels: ["bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. Please remove credentials, real server names, private data and anything else you wouldn't post in public from the output you paste. Security problems should go through the private report form linked on the issue chooser page, not here.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - A script gives wrong results or an error
+        - A script does something its label or header doesn't say
+        - The header or label is wrong or unclear
+        - The documentation is wrong or unclear
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Script or affected area
+      description: The path of the script, for example sqlserver/performance/blocking-sessions.sql, or the name of the page.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - SQL Server
+        - PostgreSQL
+        - Not about a database
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Database version
+      description: The full version you ran it on, for example SQL Server 2019 CU18 or PostgreSQL 15.4. Write "not applicable" for a documentation problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you run, and how? Include the login's permissions and any modules or extensions you had installed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, with any relevant output
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed credentials, real server names, private data and anything sensitive from this report.
+          required: true
