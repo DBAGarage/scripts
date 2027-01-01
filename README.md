@@ -2,14 +2,11 @@
 
 Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, monitoring, security and backup scripts for SQL Server and PostgreSQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
 
+Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). To contribute, start with the [how-to guide](docs/how-to-contribute.md) or the shorter [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+## Platforms and languages
 
-
-## Platforms
-
-- SQL Server
-- PostgreSQL
+Scripts are for SQL Server and PostgreSQL. They can be written in T-SQL, PostgreSQL SQL and PL/pgSQL, or PowerShell, and Bash or Python when a job needs them. Each script says which language it uses, and which modules, features or extensions it depends on, in its header.
 
 ## Folder layout
 
@@ -26,6 +23,8 @@ postgres/
   (same task folders)
 ```
 
+The other folders hold what the project needs to run. The [templates](templates/) folder has a script template for each language, [docs](docs/README.md) has the guides, and [tools](tools/) and [tests](tests/) hold the checker that reviews every pull request. The [naming guide](docs/file-naming-and-layout.md) explains how to name a script.
+
 ## Safety labels
 
 | Label | What it means |
@@ -33,19 +32,26 @@ postgres/
 | Read-only | Only reads system views. It does not change data, settings or objects. |
 | Makes changes | Can change data, settings or objects. It prints what it plans to do and waits for you to turn execution on. |
 
+A read-only script can still use a lot of I/O or show sensitive details, so read the Risks line in the header too. The [script safety rules](docs/script-safety-rules.md) explain how the labels are chosen and what a script that makes changes has to do.
+
 ## Before you run anything
 
-Read the script first. Run it on a test server before production. Check the header for the permissions it needs.
+Read the script first. Run it on a test server before production. Check the header for the permissions it needs, the versions it was tested on and what it depends on. A script is only described as tested on the versions its header names.
 
 ## Contributing
 
 1. Fork the repository.
-2. Add your script to the right platform and task folder.
-3. Fill in the header: name, description, supported versions, permissions and safety label.
-4. Open a pull request.
+2. Copy the template for your language from the [templates](templates/) folder into the right platform and task folder.
+3. Fill in the header, which covers what the script does, the versions it supports and was tested on, what it changes, the permissions and dependencies it needs, and who to contact.
+4. Run `python3 tools/check_scripts.py` to see what the pull request checks will say.
+5. Open a pull request and fill in the form.
 
-A maintainer reads every script and runs it on a test server before it is merged.
+A maintainer reads every script before it is merged, and scripts that change things need a second approval. Scripts are never run against a real database by the automated checks. Please keep passwords, keys, real server names and real data out of everything you submit. The [guide to protecting secrets](docs/protecting-secrets.md) shows how.
+
+## Security and conduct
+
+Report a vulnerability privately, as described in the [security policy](SECURITY.md). Everyone taking part is asked to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Scripts are provided as-is, with no warranty.
+MIT. See [LICENSE](LICENSE). Scripts are provided as-is, with no warranty. Contributions are accepted under the same license, and the [licensing guide](docs/licensing-and-attribution.md) explains how to credit work that came from somewhere else.
