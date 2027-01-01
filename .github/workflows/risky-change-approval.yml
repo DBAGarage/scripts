@@ -7,11 +7,14 @@ name: Risky change approval
 # It only reads the pull request and its reviews with a read-only token, and it never runs
 # a submitted script, so it is safe for pull requests from forks. Do not switch it to
 # pull_request_target.
+#
+# It runs when a pull request is opened or gets a new commit, and not when a review is
+# submitted. GitHub keeps every earlier run of a check on the same commit, and one failed
+# run blocks the merge even after a later run passes. A second workflow that started on each
+# review would leave a failed run behind, so a reviewer re-runs this one check after approving.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-  pull_request_review:
-    types: [submitted, dismissed, edited]
 
 permissions:
   contents: read

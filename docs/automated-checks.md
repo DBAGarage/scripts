@@ -74,10 +74,17 @@ A pull request needs extra approval when any script in it is flagged. A script i
 For a flagged pull request the check passes only when a designated reviewer has approved the latest commit, and no designated reviewer is asking for changes. The rules it applies are these.
 
 - Only an approving review counts. A comment doesn't, and a label or a checkbox in the pull request can't satisfy the check, because the author controls those.
-- The approval has to be on the current head commit. If the author pushes again, earlier approvals stop counting and the reviewer needs to look at the new version. The check runs again on every new commit and whenever a review is submitted, edited or dismissed.
+- The approval has to be on the current head commit. If the author pushes again, earlier approvals stop counting and the reviewer needs to look at the new version. The check runs again on every new commit.
+- The check doesn't start by itself when a review is submitted, so after a designated reviewer approves, the reviewer (or the maintainer merging) re-runs it, as described in the next section.
 - The pull request author can't approve their own pull request, even if they are on the designated list.
 - A later review from the same person replaces their earlier one, so a dismissed approval or a newer request for changes is respected.
 - If the check can't complete, for example because the list of designated reviewers is missing, it fails. It never passes because it was unable to decide.
+
+### After you approve, re-run the check
+
+A flagged pull request shows the "Risky change approval" check as failed until a designated reviewer has approved, so it's red when it's opened, and that's expected. After the approval, open the failed check, choose "Re-run failed jobs", and it reads the new review and passes. Anyone with write access can do this.
+
+The check doesn't restart on its own when a review is submitted, and that was tried and dropped on purpose. In a test pull request, an approval from a second reviewer started a second run that passed, but the earlier failed run stayed on the same commit and the pull request stayed blocked until that first run was re-run. GitHub keeps every run of a check, and a failed one blocks the merge even when a later one passes. Starting a run on each review would only have left more failed runs to clear, and re-running the one run on the commit is simpler. The same test showed the other half of the rule, which is that an approval is set aside when a new commit is pushed and the check fails again until the reviewer approves the new commit.
 
 ### Who can approve
 

@@ -83,7 +83,7 @@ Go through the list in order. Leave a comment on anything that needs a change, a
 
 The sign-off is the approving review on the pull request. Write a line with it that says what you checked and what you ran, for example "Ran on PostgreSQL 16, read the code, checked the header." That line is the record that the script was reviewed, so it shouldn't say more than you did.
 
-Scripts that change things, and scripts the checker couldn't read, also need an approval from a designated reviewer on the latest commit before the pull request can be merged. The [automated checks guide](automated-checks.md) explains how that's enforced and who the designated reviewers are. A reviewer can't approve their own pull request, so the project needs more than one reviewer before it can review all of its own work.
+Scripts that change things, and scripts the checker couldn't read, also need an approval from a designated reviewer on the latest commit before the pull request can be merged. After you approve one, re-run the failed "Risky change approval" check so that it reads your review, because it doesn't start by itself. The [automated checks guide](automated-checks.md) explains how that's enforced and who the designated reviewers are. A reviewer can't approve their own pull request, so the project needs more than one reviewer before it can review all of its own work.
 
 ## Rejecting or asking for more
 
