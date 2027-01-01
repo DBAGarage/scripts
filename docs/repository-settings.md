@@ -63,7 +63,7 @@ Branch rulesets, required status checks and code owner reviews work on this repo
 
 GitHub adds one more rule parameter by default, which asks for an extra approval on pull requests that Copilot opens without a person attached to them. It doesn't affect pull requests from people, and it's fine to leave on.
 
-Anyone with the admin role can use the bypass, not only the owner. The owner should check who holds that role, and give it only to people who are meant to be able to merge without a review.
+Anyone with the admin role can use the bypass, not only the owner, and that includes everyone in the organization while the organization's default repository permission is admin. The owner should lower that default, require two-factor authentication for the organization, and give the admin role only to people who are meant to be able to merge without a review. The [launch checklist](launch-checklist.md) lists these as open items.
 
 ## What can only be done once the repository is public
 
