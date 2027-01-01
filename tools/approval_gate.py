@@ -161,7 +161,8 @@ def run(root, base_sha, head_sha, author, number, repo, api_url, token, reviews_
     if not decision.approvers:
         problems.append(
             f"No approval yet. An approving review on commit {head_sha[:7]} is needed from one of: {names}. "
-            f"The pull request author ({author}) cannot approve their own pull request."
+            f"The pull request author ({author}) cannot approve their own pull request. "
+            "After a designated reviewer approves, re-run this check so that it reads the new review."
         )
     for p in problems:
         print("::error::" + p)
