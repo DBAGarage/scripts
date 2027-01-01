@@ -35,7 +35,7 @@ To handle a finding without exposing it, follow these steps. Don't paste the val
 | Default workflow token permissions | Read only | A workflow can't write to the repository unless a file says so explicitly. |
 | Let Actions approve pull requests | Off | A workflow can't count as a reviewer. |
 | Workflows from forks | No secrets and no write token | Code from a fork can't read secrets or change the repository. |
-| Approval to run fork workflows | All outside contributors | A maintainer clicks approve before a first-time contributor's workflow runs. This is only available once the repository is public. |
+| Approval to run fork workflows | All outside contributors | A maintainer clicks approve before an outside contributor's workflow runs, so a stranger can't use the project's runners without someone looking first. |
 
 Both workflows use the pull_request trigger. They must never be changed to pull_request_target, which runs with write access on code from a fork.
 
@@ -61,20 +61,37 @@ People who have only read access, including people invited to look at a private 
 
 ### Plan and visibility limits
 
-Branch rulesets, required status checks and code owner reviews work on this repository while it's private, on GitHub's Team plan. The ruleset was applied, read back, and a direct push to the main branch was refused with a message that a pull request and both checks are needed. Other features depend on the repository being public, and are listed in the next section. The ruleset counts an approval from anyone with write access, which is why the "Risky change approval" check keeps its own shorter list of designated reviewers for flagged changes.
+Branch rulesets, required status checks and code owner reviews worked on this repository while it was private, on GitHub's Team plan, and they are still in place now that it's public. The ruleset was applied, read back, and a direct push to the main branch was refused with a message that a pull request and both checks are needed. Other features depend on the repository being public, and are listed in the next section. The ruleset counts an approval from anyone with write access, which is why the "Risky change approval" check keeps its own shorter list of designated reviewers for flagged changes.
 
 GitHub adds one more rule parameter by default, which asks for an extra approval on pull requests that Copilot opens without a person attached to them. It doesn't affect pull requests from people, and it's fine to leave on.
 
+Some pull requests get an automatic Copilot code review that leaves comments. Because the ruleset requires conversations to be resolved, an unresolved comment from that review blocks the merge even when everything else is green. A maintainer has to read it and resolve the thread, or the owner can turn the automatic review off in the repository's Copilot settings. It doesn't come from any file in this repository.
+
 Anyone with the admin role can use the bypass, not only the owner, and that includes everyone in the organization while the organization's default repository permission is admin. The owner should lower that default, require two-factor authentication for the organization, and give the admin role only to people who are meant to be able to merge without a review. The [launch checklist](launch-checklist.md) lists these as open items.
 
-## What can only be done once the repository is public
+## Settings that needed the repository to be public
 
-| Setting | Why it waits |
-|---|---|
-| Private vulnerability reporting | GitHub doesn't offer it for a private repository. The security policy relies on it, so turn it on at launch. |
-| Approval for workflows from fork pull requests | GitHub only offers this setting for public repositories. |
-| Forking | Forking is off while the repository is private. Public repositories allow forks, which is how contributors will work. |
-| Public visibility of security advisories | A published advisory needs a public repository to help anyone. |
+These were off or unavailable while the repository was private, and they were turned on and read back after it became public.
+
+| Setting | Value | Why it matters |
+|---|---|---|
+| Private vulnerability reporting | On | Security reports from outside reach the maintainers privately, and SECURITY.md relies on it. |
+| Approval for workflows from fork pull requests | All outside contributors | GitHub only offers this setting for public repositories. |
+| Forking | On | Forks are how contributors send pull requests. |
+| Code scanning with CodeQL | On for Python and GitHub Actions | It reads the tools and the workflows for common mistakes, such as a workflow that puts untrusted text in a shell command. It's free for public repositories, and it isn't a required check. |
+| Discussions and projects | On, left at GitHub's defaults | They came on with the public repository. There are no posts yet, so the owner should decide whether to keep them. |
+| Delegated bypass for push protection | On | When push protection blocks a push, the person pushing sends a request to the maintainers and doesn't get to override it alone. It was read back as on, and it wasn't tried, because trying it means deliberately getting around push protection. |
+
+## What stops a secret from being pushed
+
+GitHub can also refuse a push that contains certain file names or extensions, through a push ruleset. That would have been a good extra layer, but GitHub rejects it for public repositories with the message "Source public repos cannot have push rules", so it isn't used. The checks in the pull request do the same job at merge time, and the lists of forbidden files live in tools/secret_scan.py.
+
+What push protection does and doesn't catch was tried with made up values that work nowhere.
+
+- A password inside a .env file and inside a SQL Server connection string was blocked at push time, as a generic password found by GitHub's AI detection.
+- A made up token in the exact format of a GitHub personal access token was not blocked and raised no alert. Push protection only blocks tokens that GitHub recognizes as real, so it can't be demonstrated with a fake one, and the gitleaks scan in the pull request is the layer that does catch that format.
+
+So push protection is a good net for real secrets and for passwords, and it doesn't replace the other layers. The [guide to protecting secrets](protecting-secrets.md) lists them all.
 
 ## The wiki
 
