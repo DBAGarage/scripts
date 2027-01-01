@@ -9,13 +9,14 @@ import helpers
 from helpers import ROOT, RepoCase
 
 import check_scripts
+import layout
 import risk_scan
 import script_header
 
 TEMPLATES = {
-    "templates/tsql-script.sql": "sqlserver/monitoring/my-script.sql",
-    "templates/postgresql-script.sql": "postgres/monitoring/my-script.sql",
-    "templates/powershell-script.ps1": "sqlserver/monitoring/my-script.ps1",
+    "templates/tsql-script.sql": "sql-server/health-checks/my-script.sql",
+    "templates/postgresql-script.sql": "postgres/health-checks/my-script.sql",
+    "templates/powershell-script.ps1": "sql-server/health-checks/my-script.ps1",
 }
 
 FILLED_IN = {
@@ -117,9 +118,9 @@ class Gitignore(unittest.TestCase):
 
     def test_scripts_and_docs_are_not_ignored(self):
         for path in [
-            "sqlserver/monitoring/blocked-sessions.sql",
+            "sql-server/health-checks/blocked-sessions.sql",
             "postgres/maintenance/vacuum-one-table.sql",
-            "sqlserver/backup/last-backup.ps1",
+            "sql-server/backup/last-backup.ps1",
             "templates/tsql-script.sql",
             "docs/how-to-contribute.md",
             "tools/check_scripts.py",
@@ -206,13 +207,30 @@ class ConsistentPolicies(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 
-    def test_the_task_folders_match_the_docs_and_the_repository(self):
+    def test_the_folders_match_the_layout_the_docs_and_the_readmes(self):
         doc = read("docs/how-to-contribute.md")
-        for folder in check_scripts.CATEGORY_FOLDERS:
-            with self.subTest(folder=folder):
-                self.assertIn("| " + folder + " |", doc)
-                for platform in check_scripts.PLATFORMS:
-                    self.assertTrue(os.path.isdir(os.path.join(ROOT, platform, folder)), f"{platform}/{folder}")
+        readme = read("README.md")
+        for topic, (_, description) in layout.TOPICS.items():
+            with self.subTest(topic=topic):
+                self.assertIn(f"| {topic} | {description} |", doc)
+        for platform, info in layout.PLATFORMS.items():
+            with self.subTest(platform=platform):
+                folder = os.path.join(ROOT, platform)
+                on_disk = sorted(name for name in os.listdir(folder) if os.path.isdir(os.path.join(folder, name)))
+                self.assertEqual(on_disk, sorted(info["topics"]), "the folders and tools/layout.py have to agree")
+                self.assertIn(platform + "/", readme)
+                platform_readme = read(f"{platform}/README.md")
+                for topic in info["topics"]:
+                    self.assertIn(layout.TOPICS[topic][1], read(f"{platform}/{topic}/README.md"))
+                    self.assertIn(f"({topic}/)", platform_readme)
+                    self.assertIn(topic + "/", readme)
+
+    def test_the_request_form_offers_the_same_topics_as_the_layout(self):
+        text = read(".github/ISSUE_TEMPLATE/request-a-script.yml")
+        block = text[text.index("id: topic"):]
+        options = re.findall(r"^\s+-\s+(.+?)\s*$", block[: block.index("validations")], re.M)
+        titles = {title for title, _ in layout.TOPICS.values()}
+        self.assertEqual(set(options) - {"Not sure"}, titles)
 
     def test_mysql_is_not_a_platform(self):
         self.assertNotIn("mysql", check_scripts.PLATFORMS)

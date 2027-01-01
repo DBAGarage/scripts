@@ -1,8 +1,8 @@
 # DBA Garage scripts
 
-Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, monitoring, security and backup scripts for SQL Server and PostgreSQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
+Free SQL scripts for database professionals. Health checks, troubleshooting, performance, maintenance, security, backup, replication and more for SQL Server and PostgreSQL. Every script is reviewed and labeled read-only or makes changes. These scripts power the Scripts section of [dbagarage.com](https://dbagarage.com).
 
-Browse scripts by database: [SQL Server](sqlserver/) or [PostgreSQL](postgres/). To contribute, start with the [how-to guide](docs/how-to-contribute.md) or the shorter [CONTRIBUTING.md](CONTRIBUTING.md). The [wiki](https://github.com/DBAGarage/scripts/wiki) has a short map that points to the same guides.
+Browse scripts by database: [SQL Server](sql-server/) or [PostgreSQL](postgres/). To contribute, start with the [how-to guide](docs/how-to-contribute.md) or the shorter [CONTRIBUTING.md](CONTRIBUTING.md). The [wiki](https://github.com/DBAGarage/scripts/wiki) has a short map that points to the same guides.
 
 ## Platforms and languages
 
@@ -10,18 +10,30 @@ Scripts are for SQL Server and PostgreSQL. They can be written in T-SQL, Postgre
 
 ## Folder layout
 
-Scripts are grouped by platform, then by task.
+Scripts are grouped by platform, then by topic. The folders are named for the feature or the job a script is about, so a DBA who wants the change data capture scripts, or the ones to run when something is broken, can go straight to them.
 
 ```text
-sqlserver/
+sql-server/
+  always-on/
   backup/
+  cdc/
+  health-checks/
   maintenance/
-  monitoring/
   performance/
+  replication/
   security/
+  troubleshooting/
 postgres/
-  (same task folders)
+  backup/
+  health-checks/
+  maintenance/
+  performance/
+  replication/
+  security/
+  troubleshooting/
 ```
+
+The language isn't a folder. It's in the script's header and its file extension, and the website shows it as a tag, so a T-SQL and a PowerShell script on the same topic sit side by side.
 
 The other folders hold what the project needs to run. The [templates](templates/) folder has a script template for each language, [docs](docs/README.md) has the guides, and [tools](tools/) and [tests](tests/) hold the checker that reviews every pull request. The [naming guide](docs/file-naming-and-layout.md) explains how to name a script.
 
@@ -41,7 +53,7 @@ Read the script first. Run it on a test server before production. Check the head
 ## Contributing
 
 1. Fork the repository.
-2. Copy the template for your language from the [templates](templates/) folder into the right platform and task folder.
+2. Copy the template for your language from the [templates](templates/) folder into the right platform and topic folder.
 3. Fill in the header, which covers what the script does, the versions it supports and was tested on, what it changes, the permissions and dependencies it needs, and who to contact.
 4. Run `python3 tools/check_scripts.py` to see what the pull request checks will say.
 5. Open a pull request and fill in the form.

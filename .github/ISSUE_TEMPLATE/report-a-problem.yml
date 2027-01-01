@@ -23,7 +23,7 @@ body:
     id: area
     attributes:
       label: Script or affected area
-      description: The path of the script, for example sqlserver/performance/blocking-sessions.sql, or the name of the page.
+      description: The path of the script, for example sql-server/troubleshooting/blocking-sessions.sql, or the name of the page.
     validations:
       required: true
   - type: dropdown

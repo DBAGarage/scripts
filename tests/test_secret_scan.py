@@ -30,7 +30,7 @@ class ForbiddenFiles(unittest.TestCase):
             "pgpass.conf",
             "pg_service.conf",
             "id_rsa",
-            "sqlserver/security/connectionstrings.json",
+            "sql-server/security/connectionstrings.json",
             "appsettings.Production.json",
             "web.config",
             "terraform.tfstate",
@@ -49,7 +49,7 @@ class ForbiddenFiles(unittest.TestCase):
         self.assertIsNotNone(secret_scan.forbidden_path("PGPASS.CONF"))
 
     def test_ordinary_files_are_allowed(self):
-        for name in ["sqlserver/monitoring/blocked-sessions.sql", "README.md", "templates/tsql-script.sql", "environment.ps1", "keys.sql"]:
+        for name in ["sql-server/health-checks/blocked-sessions.sql", "README.md", "templates/tsql-script.sql", "environment.ps1", "keys.sql"]:
             with self.subTest(name=name):
                 self.assertIsNone(secret_scan.forbidden_path(name))
 

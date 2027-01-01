@@ -31,24 +31,32 @@ git switch -c add-blocking-sessions
 
 ## Step 4, pick the folder
 
-Scripts live in two levels, the platform and then the task. The platform is `sqlserver` or `postgres`, and the task is one of the folders below. The folder decides where the script appears on the website, so choose the task the script is mostly about.
+Scripts live in two levels, the platform and then the topic. The platform is `sql-server` or `postgres`, and the topic is one of the folders below. The folder decides where the script appears on the website, so choose the topic the script is mostly about.
 
 | Folder | What belongs there |
 |---|---|
-| backup | Backup history, restore checks, and anything about recoverability |
-| maintenance | Index, statistics and vacuum work, cleanup, and housekeeping jobs |
-| monitoring | Current activity, job and replication health, capacity and trends |
-| performance | Blocking, waits, slow queries, missing indexes and plans |
-| security | Logins, roles, permissions, auditing and encryption checks |
+| always-on | Availability groups, listeners, replica health, failover and readiness checks. |
+| backup | Backup history, restore checks and anything about recoverability. |
+| cdc | Setting up and checking change data capture, its capture jobs, latency and cleanup. |
+| health-checks | Read-only checks that say whether an instance or a database is in good shape, such as capacity, jobs, configuration and errors. |
+| maintenance | Index and statistics work, vacuuming, integrity checks, cleanup and housekeeping jobs. |
+| performance | Waits, slow queries, missing and unused indexes, and plans. |
+| replication | Setting up and checking replication, and finding out why it is behind. |
+| security | Logins, roles, permissions, auditing and encryption checks. |
+| troubleshooting | Scripts to run when something is already wrong, such as blocking, long running sessions, failed jobs and errors. |
 
-Each script goes directly in one of these folders, with no extra subfolders. The [file naming and layout guide](file-naming-and-layout.md) covers the name. In short, use lowercase words joined with hyphens, like `blocking-sessions.sql`.
+The always-on and cdc folders only exist for SQL Server, because PostgreSQL has no feature with those names. Each platform's folder has a README that lists what it has.
+
+If a script is about one feature, such as a backup or an availability group, use that feature's folder. If it isn't about one feature, use health-checks when someone runs it to see how things are, performance when it's about waits, queries and indexes, and troubleshooting when someone runs it because something is already wrong. When two folders fit, pick the one a DBA would open first when they need the script. The website searches the name and the summary as well, so the other topic can still find it.
+
+Each script goes directly in one of these folders, with no extra subfolders. The language doesn't get a folder either, because the header and the file extension already say it, and the website shows it as a tag. That keeps a T-SQL and a PowerShell script on the same topic side by side. The [file naming and layout guide](file-naming-and-layout.md) covers the name. In short, use lowercase words joined with hyphens, like `blocking-sessions.sql`.
 
 ## Step 5, start from a template
 
 Copy the template for your language into the right folder under its final name. The templates are in the `templates` folder, and there is one each for T-SQL, PostgreSQL and PowerShell.
 
 ```bash
-cp templates/tsql-script.sql sqlserver/performance/blocking-sessions.sql
+cp templates/tsql-script.sql sql-server/troubleshooting/blocking-sessions.sql
 ```
 
 Scripts in Bash or Python are accepted when a task really needs them. Use the same header fields in `#` comment lines, as described in the [script header reference](script-header.md).

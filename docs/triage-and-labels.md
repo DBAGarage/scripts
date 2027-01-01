@@ -4,7 +4,7 @@ This page explains what the project accepts, how maintainers handle issues and p
 
 ## What is in scope
 
-DBA Garage collects scripts that help people who run SQL Server or PostgreSQL. A script fits when it is about one of these platforms, belongs to one of the task folders (backup, maintenance, monitoring, performance or security), does a clear job that the header can describe, and can be reviewed and tested by someone else.
+DBA Garage collects scripts that help people who run SQL Server or PostgreSQL. A script fits when it is about one of these platforms, belongs to one of the topic folders (see the [file naming and layout guide](file-naming-and-layout.md) for the list), does a clear job that the header can describe, and can be reviewed and tested by someone else.
 
 Scripts can be written in T-SQL, PostgreSQL SQL and PL/pgSQL, or PowerShell. Bash and Python are accepted when the job really needs them, for example a wrapper around a command line tool. Other languages aren't supported yet, because the checks can't read them.
 

@@ -4,26 +4,26 @@ A consistent layout makes scripts easy to find and lets the tools know where the
 
 ## Where scripts go
 
-Scripts live two folders deep, in the platform and then the task.
+Scripts live two folders deep, in the platform and then the topic.
 
 ```text
-sqlserver/<task>/<script-name>.<extension>
-postgres/<task>/<script-name>.<extension>
+sql-server/<topic>/<script-name>.<extension>
+postgres/<topic>/<script-name>.<extension>
 ```
 
-The platform is sqlserver or postgres. The task is one of backup, maintenance, monitoring, performance or security. Scripts go directly in the task folder, with no deeper folders, so that the website and the catalog can list them without guessing. Each task folder has a short README that the repository keeps for the folder, and the README files aren't scripts.
+The platform is sql-server or postgres. The topic is a feature or a job, and the list is in the [how-to guide](how-to-contribute.md#step-4-pick-the-folder), which also says how to choose when two fit. The single list that the checker, the website listing and the folder READMEs all follow is tools/layout.py, so a new topic starts there. Scripts go directly in the topic folder, with no deeper folders, so that the website and the catalog can list them without guessing. Each topic folder has a short README that the repository keeps for the folder, and the README files aren't scripts.
+
+There are no folders for languages. The language is a required header field and the file extension already shows it, so the catalog hands it to the website as a tag. A folder per language would also split a topic in two places, so someone looking for the change data capture scripts would have to open a T-SQL folder and a PowerShell folder to see them all.
 
 A script belongs to one platform. If an idea works on both, write one script for each and use the same file name, so that people can find the pair. The catalog tool keeps the two apart by adding the platform to the id when a name is used on both.
 
 ## Folder names
 
-Every folder name is lowercase. The platform folders are sqlserver and postgres, each written as one word, and not SQLServer, sql-server, sql_server or PostgreSQL. The checker tells you which spelling to use if you try one of those.
+Every folder name is lowercase, and a name with more than one word joins them with a hyphen, the same way file names do. The platform folders are sql-server and postgres, and not sqlserver, SQLServer, sql_server or PostgreSQL. The topic folders follow the same rule, for example health-checks and always-on. The checker tells you which spelling to use if you try another one.
 
-There are three reasons for this. Linux is case sensitive and Windows and macOS aren't, so SQLServer and sqlserver are two folders on the build server and one folder on your laptop, and a script can look fine on your computer and end up in the wrong place in the pull request. Capital letters also allow two spellings of the same folder, which is how a repository ends up with two of them. The website links to these paths too, and it already uses sqlserver and postgres, so renaming them would break every link. Writing each platform as one word also means there's no hyphen or underscore to choose between.
+There are three reasons for this. Linux is case sensitive and Windows and macOS aren't, so SQLServer and sql-server are two folders on the build server and one folder on your laptop, and a script can look fine on your computer and end up in the wrong place in the pull request. Capital letters also allow two spellings of the same folder, which is how a repository ends up with two of them. The website links to these paths too, so a folder name is part of what it depends on, and one spelling means one link.
 
-The postgres folder isn't called postgresql because postgres is the short name people type, as in the psql client and the postgres user, and it matches the website.
-
-If a new folder ever needs two words, join them with a hyphen, the same way file names do.
+The postgres folder isn't called postgresql because postgres is the short name people type, as in the psql client and the postgres user.
 
 ## File names
 
@@ -32,7 +32,7 @@ Use lowercase words joined with hyphens, no spaces, no capitals and no underscor
 | Good | Not good |
 |---|---|
 | blocking-sessions.sql | Blocking Sessions.sql |
-| last-backup.ps1 | sqlserver_last_backup.ps1 |
+| last-backup.ps1 | sql-server-last-backup.ps1 |
 | active-queries.sql | GetActiveQueries.sql |
 
 A file name is never used as a name inside the database, so a hyphen is safe here, and it's the usual way to separate words in a web address, which is where these names end up on the website. Using one separator everywhere means nobody has to guess. Underscores belong inside the scripts, as the next section explains.
@@ -73,4 +73,4 @@ The checker can't tell a good name from a bad one inside a script, so the review
 | tests | Unit tests for the tools, with their fixtures in tests/fixtures. Fixtures aren't part of the catalog. |
 | .github | Issue forms, the pull request template, the workflows, CODEOWNERS and the list of designated reviewers. |
 
-Keep scripts out of these other folders. The checker rejects a script file that isn't in a platform and task folder, apart from the templates, the tests and the tools.
+Keep scripts out of these other folders. The checker rejects a script file that isn't in a platform and topic folder, apart from the templates, the tests and the tools.

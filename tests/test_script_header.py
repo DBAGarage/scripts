@@ -4,7 +4,7 @@ import helpers
 import script_header
 
 
-def problems(text, ext=".sql", platform="sqlserver"):
+def problems(text, ext=".sql", platform="sql-server"):
     body, first = script_header.extract_header(text, ext)
     header, duplicates = script_header.parse_fields(body, first)
     return duplicates + script_header.validate_header(header, platform, ext)
@@ -45,7 +45,7 @@ class HeaderShape(unittest.TestCase):
         body, first = script_header.extract_header(text, ".sh")
         header, _ = script_header.parse_fields(body, first)
         self.assertEqual(header.values["script_name"], "Blocked sessions")
-        self.assertEqual(script_header.validate_header(header, "sqlserver", ".sh"), [])
+        self.assertEqual(script_header.validate_header(header, "sql-server", ".sh"), [])
 
     def test_powershell_header_may_follow_requires(self):
         lines = helpers.with_header(Language="PowerShell").strip().split("\n")[1:-1]

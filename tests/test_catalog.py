@@ -12,33 +12,34 @@ CONTACT_VALUES = ["@testauthor", "12345+testauthor@users.noreply.github.com", "t
 class Catalog(RepoCase):
     def setUp(self):
         super().setUp()
-        self.write("sqlserver/monitoring/blocked-sessions.sql", fixture_text("valid", "tsql-read-only.sql"))
+        self.write("sql-server/health-checks/blocked-sessions.sql", fixture_text("valid", "tsql-read-only.sql"))
         self.write("postgres/maintenance/vacuum-one-table.sql", fixture_text("valid", "pgsql-makes-changes.sql"))
-        self.write("sqlserver/performance/no-header.sql", fixture_text("invalid", "missing-header.sql"))
-        self.write("sqlserver/monitoring/README.md", "A folder note.\n")
+        self.write("sql-server/performance/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sql-server/health-checks/README.md", "A folder note.\n")
 
     def test_lists_scripts_with_valid_headers_and_skips_the_rest(self):
         entries, skipped = catalog.build_catalog(self.root)
-        self.assertEqual([e["file"] for e in entries], ["postgres/maintenance/vacuum-one-table.sql", "sqlserver/monitoring/blocked-sessions.sql"])
-        self.assertEqual(skipped, ["sqlserver/performance/no-header.sql"])
+        self.assertEqual([e["file"] for e in entries], ["postgres/maintenance/vacuum-one-table.sql", "sql-server/health-checks/blocked-sessions.sql"])
+        self.assertEqual(skipped, ["sql-server/performance/no-header.sql"])
 
     def test_entries_carry_the_fields_the_site_uses(self):
         entries, _ = catalog.build_catalog(self.root)
         site = {e["id"]: e for e in map(catalog.site_entry, entries)}
         blocked = site["blocked-sessions"]
-        self.assertEqual(blocked["platform"], "sqlserver")
-        self.assertEqual(blocked["category"], "Monitoring")
+        self.assertEqual(blocked["platform"], "sql-server")
+        self.assertEqual(blocked["category"], "Health checks")
+        self.assertEqual(blocked["tags"], ["Health checks", "T-SQL", "Read-only"])
         self.assertEqual(blocked["safety"], "read")
         self.assertEqual(blocked["perms"], "VIEW SERVER STATE")
         self.assertEqual(site["vacuum-one-table"]["safety"], "write")
 
     def test_a_file_name_used_on_both_platforms_gets_a_platform_prefix(self):
-        self.write("sqlserver/monitoring/active-queries.sql", fixture_text("valid", "tsql-read-only.sql"))
-        self.write("postgres/monitoring/active-queries.sql", fixture_text("valid", "pgsql-makes-changes.sql"))
+        self.write("sql-server/health-checks/active-queries.sql", fixture_text("valid", "tsql-read-only.sql"))
+        self.write("postgres/health-checks/active-queries.sql", fixture_text("valid", "pgsql-makes-changes.sql"))
         entries, _ = catalog.build_catalog(self.root)
         ids = [e["id"] for e in catalog.unique_ids(entries)]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertIn("sqlserver-active-queries", ids)
+        self.assertIn("sql-server-active-queries", ids)
         self.assertIn("postgres-active-queries", ids)
         self.assertIn("blocked-sessions", ids)
 
@@ -52,7 +53,7 @@ class Catalog(RepoCase):
     def test_markdown_escapes_pipes_and_links_to_the_file(self):
         entries, _ = catalog.build_catalog(self.root)
         table = catalog.markdown(entries)
-        self.assertIn("[Blocked sessions](sqlserver/monitoring/blocked-sessions.sql)", table)
+        self.assertIn("[Blocked sessions](sql-server/health-checks/blocked-sessions.sql)", table)
 
     def test_an_empty_catalog_prints_a_message(self):
         import contextlib
