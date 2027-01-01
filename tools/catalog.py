@@ -56,6 +56,19 @@ def build_catalog(root: str):
     return sorted(entries, key=lambda e: (e["platform"], e["category"], e["name"].lower())), skipped
 
 
+def unique_ids(entries):
+    """Make the ids unique across platforms.
+
+    A script that exists for both platforms can share a file name, which is encouraged because
+    it helps people find the pair. The website needs one id per script, so when a file name is
+    used on both platforms, each of them gets its platform folder as a prefix.
+    """
+    counts = {}
+    for entry in entries:
+        counts[entry["id"]] = counts.get(entry["id"], 0) + 1
+    return [dict(e, id=f"{e['platform']}-{e['id']}") if counts[e["id"]] > 1 else e for e in entries]
+
+
 def site_entry(entry):
     return {
         "id": entry["id"],
@@ -87,6 +100,7 @@ def main(argv=None) -> int:
     entries, skipped = build_catalog(os.path.abspath(args.root))
     for rel in skipped:
         print(f"warning: {rel} was skipped because its header did not pass the checks. Run tools/check_scripts.py for details.", file=sys.stderr)
+    entries = unique_ids(entries)
     if args.format == "json":
         print(json.dumps(entries, indent=2))
     elif args.format == "site":

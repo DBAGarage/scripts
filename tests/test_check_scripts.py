@@ -147,6 +147,32 @@ class LocationAndNames(RepoCase):
                 self.assertTrue({"script-location"} & set(self.ok(rel)), rel)
 
 
+class FolderNameHints(RepoCase):
+    def message(self, rel):
+        self.write(rel, with_header() + "SELECT 1;\n")
+        return " ".join(i.message for i in self.check(rel).issues if i.code == "script-location")
+
+    def test_other_spellings_of_the_platform_say_what_to_use(self):
+        for rel, wanted in [
+            ("sql-server/monitoring/active-queries.sql", "sqlserver"),
+            ("sql_server/monitoring/active-queries.sql", "sqlserver"),
+            ("SQLServer/monitoring/active-queries.sql", "sqlserver"),
+            ("MSSQL/monitoring/active-queries.sql", "sqlserver"),
+            ("PostgreSQL/monitoring/active-queries.sql", "postgres"),
+            ("postgresql/monitoring/active-queries.sql", "postgres"),
+            ("Postgres/monitoring/active-queries.sql", "postgres"),
+        ]:
+            with self.subTest(rel=rel):
+                self.assertIn(f"should be named {wanted}", self.message(rel))
+
+    def test_a_capitalized_category_folder_says_to_use_lowercase(self):
+        self.assertIn("should be named monitoring", self.message("postgres/Monitoring/active-queries.sql"))
+
+    def test_unrelated_folders_get_no_hint(self):
+        self.assertNotIn("should be named", self.message("docs/active-queries.sql"))
+        self.assertNotIn("should be named", self.message("sqlserver/unknown-area/active-queries.sql"))
+
+
 class UnreadableAndForbiddenFiles(RepoCase):
     path = "sqlserver/monitoring/blocked-sessions.sql"
 

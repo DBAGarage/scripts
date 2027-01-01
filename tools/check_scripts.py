@@ -31,6 +31,14 @@ import secret_scan  # noqa: E402
 
 PLATFORMS = ("sqlserver", "postgres")
 CATEGORY_FOLDERS = ("backup", "maintenance", "monitoring", "performance", "security")
+# Other ways people write the platform folder. The folders are always lowercase with no separator.
+PLATFORM_SPELLINGS = {
+    "sqlserver": "sqlserver",
+    "mssql": "sqlserver",
+    "postgres": "postgres",
+    "postgresql": "postgres",
+    "pgsql": "postgres",
+}
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME_LENGTH = 60
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -84,6 +92,19 @@ def classify(rel: str) -> PathInfo:
     if rel.startswith(TOOLING_PREFIXES):
         return PathInfo("tooling", "", parts)
     return PathInfo("other", "", parts)
+
+
+def folder_hint(parts: tuple) -> str:
+    """Explain a folder name that is a near miss, such as sql-server or Monitoring."""
+    platform = PLATFORM_SPELLINGS.get(re.sub(r"[-_ ]", "", parts[0].lower()))
+    if platform and parts[0] != platform:
+        return (
+            f" The folder '{parts[0]}' should be named {platform}. Platform folders are lowercase with no hyphen, "
+            "underscore or space, because the same path has to work on Windows, macOS and Linux and match the website."
+        )
+    if parts[0] in PLATFORMS and len(parts) > 1 and parts[1] != parts[1].lower() and parts[1].lower() in CATEGORY_FOLDERS:
+        return f" The folder '{parts[1]}' should be named {parts[1].lower()}. Folder names are always lowercase."
+    return ""
 
 
 def scanner_language(ext: str, platform: str, template_name: str = "") -> str:
@@ -172,7 +193,13 @@ def check_file(root: str, rel: str) -> FileResult:
         add("error", 1, 1, "script-location", "is a script file in a folder for repository tooling. Scripts belong in sqlserver/<category>/ or postgres/<category>/.")
         return result
     if info.kind == "other":
-        add("error", 1, 1, "script-location", "is a script file outside the catalog. Put it in sqlserver/<category>/ or postgres/<category>/.")
+        add(
+            "error",
+            1,
+            1,
+            "script-location",
+            "is a script file outside the catalog. Put it in sqlserver/<category>/ or postgres/<category>/." + folder_hint(info.parts),
+        )
         return result
 
     check_script(result, text, ext, info, add)
@@ -192,7 +219,8 @@ def check_script(result: FileResult, text: str, ext: str, info: PathInfo, add) -
                 1,
                 1,
                 "script-location",
-                f"is in the wrong place. Scripts go directly in <platform>/<category>/ where the category is one of {', '.join(CATEGORY_FOLDERS)}.",
+                f"is in the wrong place. Scripts go directly in <platform>/<category>/ where the category is one of {', '.join(CATEGORY_FOLDERS)}."
+                + folder_hint(info.parts),
             )
         stem = posixpath.splitext(info.parts[-1])[0]
         if ext != posixpath.splitext(info.parts[-1])[1] or not NAME_PATTERN.match(stem) or len(stem) > MAX_NAME_LENGTH:
