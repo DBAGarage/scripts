@@ -1,0 +1,12 @@
+# Gitleaks looks for tokens, keys and high entropy strings in every commit. The default rules
+# cover the common token formats. tools/check_scripts.py covers the SQL and connection string
+# passwords that those rules do not. See docs/protecting-secrets.md.
+title = "DBA Garage gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Python caches from the unit tests hold the fake secrets that the tests build, and Git ignores them.
+[allowlist]
+description = "Python caches"
+paths = ['''(^|/)__pycache__/''']
