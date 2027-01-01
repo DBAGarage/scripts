@@ -25,20 +25,12 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import layout  # noqa: E402
 import risk_scan  # noqa: E402
 import script_header  # noqa: E402
 import secret_scan  # noqa: E402
 
-PLATFORMS = ("sqlserver", "postgres")
-CATEGORY_FOLDERS = ("backup", "maintenance", "monitoring", "performance", "security")
-# Other ways people write the platform folder. The folders are always lowercase with no separator.
-PLATFORM_SPELLINGS = {
-    "sqlserver": "sqlserver",
-    "mssql": "sqlserver",
-    "postgres": "postgres",
-    "postgresql": "postgres",
-    "pgsql": "postgres",
-}
+PLATFORMS = tuple(layout.PLATFORMS)
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME_LENGTH = 60
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -85,7 +77,7 @@ def classify(rel: str) -> PathInfo:
         return PathInfo("catalog", parts[0], parts)
     if rel.startswith("templates/"):
         name = parts[-1].lower()
-        platform = "sqlserver" if "tsql" in name else "postgres" if "postgres" in name else ""
+        platform = "sql-server" if "tsql" in name else "postgres" if "postgres" in name else ""
         return PathInfo("template", platform, parts)
     if rel.startswith(FIXTURE_PREFIX):
         return PathInfo("fixture", "", parts)
@@ -95,21 +87,28 @@ def classify(rel: str) -> PathInfo:
 
 
 def folder_hint(parts: tuple) -> str:
-    """Explain a folder name that is a near miss, such as sql-server or Monitoring."""
-    platform = PLATFORM_SPELLINGS.get(re.sub(r"[-_ ]", "", parts[0].lower()))
+    """Explain a folder name that is a near miss, such as sqlserver, SQLServer or Health-Checks."""
+    platform = layout.suggest_platform(parts[0])
     if platform and parts[0] != platform:
         return (
-            f" The folder '{parts[0]}' should be named {platform}. Platform folders are lowercase with no hyphen, "
-            "underscore or space, because the same path has to work on Windows, macOS and Linux and match the website."
+            f" The folder '{parts[0]}' should be named {platform}. Platform folders are lowercase with a hyphen between "
+            "words, so that the same path works on Windows, macOS and Linux and matches the website."
         )
-    if parts[0] in PLATFORMS and len(parts) > 1 and parts[1] != parts[1].lower() and parts[1].lower() in CATEGORY_FOLDERS:
-        return f" The folder '{parts[1]}' should be named {parts[1].lower()}. Folder names are always lowercase."
+    if parts[0] in PLATFORMS and len(parts) > 1:
+        topic = layout.suggest_topic(parts[0], parts[1])
+        if topic and parts[1] != topic:
+            return f" The folder '{parts[1]}' should be named {topic}. Folder names are lowercase with a hyphen between words."
+        replacement = layout.RETIRED_TOPICS.get(parts[1])
+        if replacement:
+            return f" The {parts[1]} folder was merged into {replacement}."
+        if len(parts) > 3 and layout.squash(parts[2]) in layout.LANGUAGE_FOLDERS:
+            return f" Languages don't get their own folder. Put the script directly in {parts[0]}/{parts[1]}/, because its header and file extension already say the language."
     return ""
 
 
 def scanner_language(ext: str, platform: str, template_name: str = "") -> str:
     if ext == ".sql":
-        if platform == "sqlserver":
+        if platform == "sql-server":
             return "tsql"
         if platform == "postgres":
             return "pgsql"
@@ -190,7 +189,7 @@ def check_file(root: str, rel: str) -> FileResult:
     if info.kind == "tooling":
         if ext in {".py", ".sh"}:
             return result
-        add("error", 1, 1, "script-location", "is a script file in a folder for repository tooling. Scripts belong in sqlserver/<category>/ or postgres/<category>/.")
+        add("error", 1, 1, "script-location", "is a script file in a folder for repository tooling. Scripts belong in sql-server/<topic>/ or postgres/<topic>/.")
         return result
     if info.kind == "other":
         add(
@@ -198,7 +197,7 @@ def check_file(root: str, rel: str) -> FileResult:
             1,
             1,
             "script-location",
-            "is a script file outside the catalog. Put it in sqlserver/<category>/ or postgres/<category>/." + folder_hint(info.parts),
+            "is a script file outside the catalog. Put it in sql-server/<topic>/ or postgres/<topic>/." + folder_hint(info.parts),
         )
         return result
 
@@ -212,14 +211,15 @@ def check_script(result: FileResult, text: str, ext: str, info: PathInfo, add) -
     platform = info.platform
 
     if info.kind == "catalog":
-        folder_ok = len(info.parts) == 3 and info.parts[1] in CATEGORY_FOLDERS
+        topics = layout.PLATFORMS[platform]["topics"]
+        folder_ok = len(info.parts) == 3 and info.parts[1] in topics
         if not folder_ok:
             add(
                 "error",
                 1,
                 1,
                 "script-location",
-                f"is in the wrong place. Scripts go directly in <platform>/<category>/ where the category is one of {', '.join(CATEGORY_FOLDERS)}."
+                f"is in the wrong place. Scripts go directly in {platform}/<topic>/ where the topic is one of {', '.join(topics)}."
                 + folder_hint(info.parts),
             )
         stem = posixpath.splitext(info.parts[-1])[0]
@@ -366,6 +366,53 @@ def check_files(root: str, rels):
     return [check_file(root, rel) for rel in rels]
 
 
+def tracked_files(root: str):
+    """Every file Git tracks, so that a changed file is also compared with the ones that weren't touched."""
+    try:
+        listed = git(root, "ls-files", "--cached")
+    except OSError:
+        return []
+    return [n for n in listed.stdout.splitlines() if n] if listed.returncode == 0 else []
+
+
+def case_conflict_groups(paths):
+    """Find files and folders whose paths match apart from capital letters.
+
+    Windows and macOS treat such paths as the same name, so a clone there would lose one of them.
+    Only the shallowest conflict in a branch of folders is reported.
+    """
+    seen = {}
+    for path in set(paths):
+        parts = path.split("/")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            seen.setdefault(prefix.lower(), set()).add(prefix)
+    clashing = {key for key, names in seen.items() if len(names) > 1}
+    return sorted(
+        sorted(names)
+        for key, names in seen.items()
+        if key in clashing and posixpath.dirname(key) not in clashing
+    )
+
+
+def case_conflict_issues(rels, tracked):
+    """Return {path: [Issue]} for the checked files that clash with each other or with tracked files."""
+    everything = set(rels) | set(tracked)
+    issues = {}
+    for group in case_conflict_groups(everything):
+        for name in group:
+            others = ", ".join(f"'{other}'" for other in group if other != name)
+            owner = next((r for r in sorted(rels) if r == name or r.startswith(name + "/")), None)
+            if owner is None:
+                continue
+            message = (
+                f"has a path that is the same as {others} apart from capital letters. Windows and macOS treat names that "
+                "differ only by case as one name, so a clone there would lose one of them. Rename or remove one, and use lowercase."
+            )
+            issues.setdefault(owner, []).append(Issue("error", owner, 1, 1, "case-conflict", message))
+    return issues
+
+
 def _escape(value: str, prop: bool = False) -> str:
     value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return value.replace(":", "%3A").replace(",", "%2C") if prop else value
@@ -432,6 +479,9 @@ def main(argv=None) -> int:
     root = os.path.abspath(args.root or os.getcwd())
     rels = discover(root, args.paths, args.changed_since)
     results = check_files(root, rels)
+    conflicts = case_conflict_issues(rels, tracked_files(root))
+    for result in results:
+        result.issues.extend(conflicts.get(result.path, []))
     issues = [i for r in results for i in r.issues]
 
     if args.format == "json":

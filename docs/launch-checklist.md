@@ -90,6 +90,7 @@ Each layer was tried with made up values that work nowhere, on throwaway branche
 - [ ] A repository webhook sends push and pull request events to a server outside GitHub, and it has TLS certificate checking turned off. It isn't part of this repository's files and nothing here depends on it. Confirm that it's yours and that it's still wanted, then turn certificate checking on or remove it, in the repository's webhook settings, before launch. It was left in place because removing it could break something that the owner relies on.
 - [ ] Decide whether the personal email addresses in the author lines of old commits are acceptable. Git history can't be changed without rewriting it, so this is better decided now than after launch.
 - [ ] Check that the website's links to this repository still work, and update the address of the repository in its footer and buttons if the name changes.
+- [ ] Update the website's script list for the new folders. The platform id becomes sql-server, the categories become the topic folders, and each script's file path changes. [The catalog and the website](catalog-and-site.md) lists exactly what to change and suggests where each of the twelve scripts could go.
 - [ ] Read the website's about page against what is true. It says that the site keeps no copy of the scripts, but its list contains copies, and it promises that each script is tested on every platform it supports. Make the text match how the project really works.
 
 ## Decisions that belong to the owner

@@ -1,3 +1,5 @@
-# PostgreSQL performance
+# Performance
 
-Scripts for investigating and improving performance.
+Waits, slow queries, missing and unused indexes, and plans.
+
+To add a script here, read the [how-to guide](../../docs/how-to-contribute.md).

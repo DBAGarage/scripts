@@ -5,7 +5,7 @@
     python tools/catalog.py --format json      every header field as JSON
     python tools/catalog.py --format site      the fields the dbagarage.com Scripts section uses
 
-Only scripts in sqlserver/<category>/ and postgres/<category>/ are listed, and
+Only scripts in sql-server/<topic>/ and postgres/<topic>/ are listed, and
 only when their header passes the checks. Scripts with a broken header are
 skipped with a warning on stderr. Contact details are never listed.
 """
@@ -21,15 +21,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import check_scripts  # noqa: E402
+import layout  # noqa: E402
 import script_header  # noqa: E402
-
-SITE_CATEGORY = {
-    "backup": "Backup & Recovery",
-    "maintenance": "Maintenance",
-    "monitoring": "Monitoring",
-    "performance": "Performance",
-    "security": "Security",
-}
 
 
 def build_catalog(root: str):
@@ -69,12 +62,19 @@ def unique_ids(entries):
     return [dict(e, id=f"{e['platform']}-{e['id']}") if counts[e["id"]] > 1 else e for e in entries]
 
 
+def tags(entry):
+    """Tags for the website, taken from the folder and the header so that nobody has to write them twice."""
+    found = [layout.topic_title(entry["category"]), entry["language"], entry["safety"]]
+    return [tag for i, tag in enumerate(found) if tag and tag not in found[:i]]
+
+
 def site_entry(entry):
     return {
         "id": entry["id"],
         "name": entry["name"],
         "platform": entry["platform"],
-        "category": SITE_CATEGORY.get(entry["category"], entry["category"].title()),
+        "category": layout.topic_title(entry["category"]),
+        "tags": tags(entry),
         "safety": "read" if entry["safety"] == "Read-only" else "write",
         "summary": entry["description"],
         "version": entry["supported_versions"],

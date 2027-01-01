@@ -50,7 +50,7 @@ Go through the list in order. Leave a comment on anything that needs a change, a
 ### Header and files
 
 - Every header field is filled in and matches the [script header reference](script-header.md).
-- The script is in the right platform and task folder, and its name follows the [naming convention](file-naming-and-layout.md).
+- The script is in the right platform and topic folder, and its name follows the [naming convention](file-naming-and-layout.md).
 - Names the script creates are lowercase with underscores, and names it reads are spelled the way the catalog spells them, so it works on case sensitive servers and on PostgreSQL. See [names inside your scripts](file-naming-and-layout.md#names-inside-your-scripts).
 - The contact is something the author is happy to publish.
 - If the script is adapted from somewhere else, the source and license are named, and the license is compatible with MIT. See the [licensing guide](licensing-and-attribution.md).

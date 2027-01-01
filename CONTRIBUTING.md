@@ -4,7 +4,7 @@ Contributions, script requests, and problem reports are welcome. This page is th
 
 ## Contributing a script
 
-1. Choose the database and task folder that best fits your script. The [naming and layout guide](docs/file-naming-and-layout.md) shows where it goes and what to call it.
+1. Choose the database and topic folder that best fits your script. The [naming and layout guide](docs/file-naming-and-layout.md) shows where it goes and what to call it.
 2. Copy the template for your language from the [templates](templates/) folder into that folder, and fill in every header field. The [script header reference](docs/script-header.md) explains each one, including what to write for the contact, the supported and tested versions, what the script changes, and its dependencies. Bash and Python scripts use the same fields in `#` comments.
 3. Label the script Read-only if it only reads data, or Makes changes if it can change data, schema, configuration, or other state. The [script safety rules](docs/script-safety-rules.md) describe how to choose, and what a script that changes things must do, such as showing a preview first. Describe the permissions, risks and any impact even for read-only scripts.
 4. Test in a non-production environment on the versions you list, and follow the [review and testing checklist](docs/review-checklist.md). Include usage and expected output in the header without sensitive data. If you can't test a version, say so and don't claim it.

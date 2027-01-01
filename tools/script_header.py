@@ -6,6 +6,7 @@ import datetime
 import re
 from dataclasses import dataclass
 
+import layout
 from risk_scan import CATEGORIES
 
 # Script file types and the comment style their header uses.
@@ -46,10 +47,10 @@ REQUIRED = [key for _, key in FIELDS if key != "original_license"]
 SAFETY_LABELS = {"read-only": "Read-only", "makes changes": "Makes changes"}
 
 PLATFORM_WORDS = {
-    "sqlserver": re.compile(r"sql\s*server|azure\s+sql|\bmssql\b|\bsqlserver\b", re.I),
+    "sql-server": re.compile(r"sql[\s-]*server|azure\s+sql|\bmssql\b", re.I),
     "postgres": re.compile(r"postgres", re.I),
 }
-PLATFORM_NAMES = {"sqlserver": "SQL Server", "postgres": "PostgreSQL"}
+PLATFORM_NAMES = {folder: info["name"] for folder, info in layout.PLATFORMS.items()}
 
 # A whole value (or a whole line of it) in angle brackets is template text that was not filled in.
 # Angle brackets inside a longer sentence are fine, for example "run it against <database name>".
@@ -180,7 +181,7 @@ def normalize_language(value: str):
 
 def expected_languages(ext: str, platform):
     if ext == ".sql":
-        return {"sqlserver": {"tsql"}, "postgres": {"pgsql"}}.get(platform, {"tsql", "pgsql"})
+        return {"sql-server": {"tsql"}, "postgres": {"pgsql"}}.get(platform, {"tsql", "pgsql"})
     return {".ps1": {"powershell"}, ".sh": {"bash"}, ".py": {"python"}}.get(ext, set())
 
 

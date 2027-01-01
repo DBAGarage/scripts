@@ -77,7 +77,7 @@ The full guides are in the docs folder, starting with docs/how-to-contribute.md.
 
 ## Checklist
 
-- [ ] The script is in the right platform and task folder, and its name follows docs/file-naming-and-layout.md.
+- [ ] The script is in the right platform and topic folder, and its name follows docs/file-naming-and-layout.md.
 - [ ] The header is complete, and it matches this form.
 - [ ] I ran `python3 tools/check_scripts.py` and it passes.
 - [ ] I removed credentials, private data, real server names and exported data, from the script and from this pull request.

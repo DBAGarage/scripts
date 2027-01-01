@@ -19,16 +19,20 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: task
+    id: topic
     attributes:
-      label: Task area
-      description: This decides which folder the script goes in.
+      label: Topic
+      description: This decides which folder the script goes in. Pick the feature it is about, or health checks or troubleshooting if it isn't about one feature.
       options:
-        - Backup
+        - Always On
+        - Backup & Recovery
+        - Change Data Capture
+        - Health checks
         - Maintenance
-        - Monitoring
         - Performance
+        - Replication
         - Security
+        - Troubleshooting
         - Not sure
     validations:
       required: true
