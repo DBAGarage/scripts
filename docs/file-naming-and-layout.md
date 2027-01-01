@@ -25,6 +25,8 @@ There are three reasons for this. Linux is case sensitive and Windows and macOS 
 
 The postgres folder isn't called postgresql because postgres is the short name people type, as in the psql client and the postgres user.
 
+Capital letters are refused in the folder and file names of scripts. Other files keep the names people expect, such as README.md and LICENSE, but the checker fails a pull request that has a path matching another path apart from capital letters, such as docs/Guide.md next to docs/guide.md, because a clone on Windows or macOS would quietly lose one of them. The pre-commit hooks catch the same thing on your own computer. This is about paths only. Capitals inside a script are fine, for example SQL keywords written in upper case, or a name that a system catalog spells that way.
+
 ## File names
 
 Use lowercase words joined with hyphens, no spaces, no capitals and no underscores, and keep the name to 60 characters or fewer. Say what the script does, and don't repeat the platform or the folder, because both are already in the path. The file name is also the script's id on the website, so it can't change later without breaking links.

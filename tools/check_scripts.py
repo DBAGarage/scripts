@@ -366,6 +366,53 @@ def check_files(root: str, rels):
     return [check_file(root, rel) for rel in rels]
 
 
+def tracked_files(root: str):
+    """Every file Git tracks, so that a changed file is also compared with the ones that weren't touched."""
+    try:
+        listed = git(root, "ls-files", "--cached")
+    except OSError:
+        return []
+    return [n for n in listed.stdout.splitlines() if n] if listed.returncode == 0 else []
+
+
+def case_conflict_groups(paths):
+    """Find files and folders whose paths match apart from capital letters.
+
+    Windows and macOS treat such paths as the same name, so a clone there would lose one of them.
+    Only the shallowest conflict in a branch of folders is reported.
+    """
+    seen = {}
+    for path in set(paths):
+        parts = path.split("/")
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            seen.setdefault(prefix.lower(), set()).add(prefix)
+    clashing = {key for key, names in seen.items() if len(names) > 1}
+    return sorted(
+        sorted(names)
+        for key, names in seen.items()
+        if key in clashing and posixpath.dirname(key) not in clashing
+    )
+
+
+def case_conflict_issues(rels, tracked):
+    """Return {path: [Issue]} for the checked files that clash with each other or with tracked files."""
+    everything = set(rels) | set(tracked)
+    issues = {}
+    for group in case_conflict_groups(everything):
+        for name in group:
+            others = ", ".join(f"'{other}'" for other in group if other != name)
+            owner = next((r for r in sorted(rels) if r == name or r.startswith(name + "/")), None)
+            if owner is None:
+                continue
+            message = (
+                f"has a path that is the same as {others} apart from capital letters. Windows and macOS treat names that "
+                "differ only by case as one name, so a clone there would lose one of them. Rename or remove one, and use lowercase."
+            )
+            issues.setdefault(owner, []).append(Issue("error", owner, 1, 1, "case-conflict", message))
+    return issues
+
+
 def _escape(value: str, prop: bool = False) -> str:
     value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return value.replace(":", "%3A").replace(",", "%2C") if prop else value
@@ -432,6 +479,9 @@ def main(argv=None) -> int:
     root = os.path.abspath(args.root or os.getcwd())
     rels = discover(root, args.paths, args.changed_since)
     results = check_files(root, rels)
+    conflicts = case_conflict_issues(rels, tracked_files(root))
+    for result in results:
+        result.issues.extend(conflicts.get(result.path, []))
     issues = [i for r in results for i in r.issues]
 
     if args.format == "json":

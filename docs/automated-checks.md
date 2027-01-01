@@ -28,6 +28,7 @@ It fails the pull request when any of these are true, and it names the file, the
 
 - A script has no header, or a field is missing, empty, still a placeholder, or invalid. The [script header reference](script-header.md) describes each field.
 - A script is in the wrong folder or its name breaks the [naming convention](file-naming-and-layout.md).
+- Two paths in the repository match apart from capital letters, for example docs/Guide.md and docs/guide.md, which can't both exist in a clone on Windows or macOS.
 - A Read-only script contains something that changes state, or a Makes changes script changes something that the Changes made field doesn't list.
 - The license of adapted code is missing or can't be used here.
 - A file can't be read as UTF-8 text. That includes files saved as UTF-16 (which SSMS does with some save options), files with invalid UTF-8, binary files, files over 2 MB, and symbolic links. The check fails on purpose here, because a file that can't be read can't be checked, and passing it silently would make the check meaningless. Save the file again as UTF-8 and push.

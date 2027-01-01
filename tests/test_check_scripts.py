@@ -196,6 +196,40 @@ class FolderNameHints(RepoCase):
         self.assertNotIn("should be named", self.message("sql-server/unknown-area/active-queries.sql"))
 
 
+class CaseConflicts(RepoCase):
+    """macOS and Windows can't hold two paths that differ only by case, so these tests work on lists of paths."""
+
+    def test_files_that_differ_only_by_case_are_found(self):
+        groups = check_scripts.case_conflict_groups(["docs/Guide.md", "docs/guide.md", "docs/other.md"])
+        self.assertEqual(groups, [["docs/Guide.md", "docs/guide.md"]])
+
+    def test_folders_that_differ_only_by_case_are_reported_once(self):
+        groups = check_scripts.case_conflict_groups(["Docs/a.md", "docs/b.md", "docs/a.md"])
+        self.assertEqual(groups, [["Docs", "docs"]])
+
+    def test_distinct_names_are_not_a_conflict(self):
+        self.assertEqual(check_scripts.case_conflict_groups(["sql-server/cdc/a.sql", "postgres/backup/a.sql", "README.md"]), [])
+
+    def test_a_checked_file_is_compared_with_tracked_files_that_were_not_changed(self):
+        issues = check_scripts.case_conflict_issues(["docs/Guide.md"], ["docs/guide.md", "README.md"])
+        self.assertEqual([i.code for i in issues["docs/Guide.md"]], ["case-conflict"])
+        self.assertIn("'docs/guide.md'", issues["docs/Guide.md"][0].message)
+        self.assertNotIn("docs/guide.md", issues)
+
+    def test_no_conflict_means_no_issue(self):
+        self.assertEqual(check_scripts.case_conflict_issues(["docs/guide.md"], ["docs/guide.md", "README.md"]), {})
+
+    def test_the_command_line_reports_a_conflict(self):
+        self.write("docs/guide.md", "# Guide\n")
+        self.write("docs/other.md", "# Other\n")
+        import unittest.mock
+
+        with unittest.mock.patch.object(check_scripts, "tracked_files", return_value=["docs/Guide.md"]):
+            code, output = run_cli(self.root, "--format", "text")
+        self.assertEqual(code, 1)
+        self.assertIn("case-conflict", output)
+
+
 class UnreadableAndForbiddenFiles(RepoCase):
     path = "sql-server/health-checks/blocked-sessions.sql"
 
