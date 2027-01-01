@@ -1,0 +1,17 @@
+# Files that control the automation, the rules and the legal terms. The branch ruleset asks
+# for a review from a code owner before these change, so a pull request cannot quietly weaken
+# the checks that protect the repository. See docs/repository-settings.md.
+#
+# Only people with write access can be code owners. Add a second maintainer or a team here
+# when there is one, because nobody can approve their own pull request.
+
+/.github/                 @amyabelsql
+/tools/                   @amyabelsql
+/tests/                   @amyabelsql
+/Makefile                 @amyabelsql
+/.pre-commit-config.yaml  @amyabelsql
+/.gitleaks.toml           @amyabelsql
+/.gitignore               @amyabelsql
+/LICENSE                  @amyabelsql
+/SECURITY.md              @amyabelsql
+/CODE_OF_CONDUCT.md       @amyabelsql
