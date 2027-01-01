@@ -90,7 +90,7 @@ body:
     attributes:
       label: Would you like to write it?
       options:
-        - Yes
+        - "Yes"
         - Yes, with some help
         - No, I'd just like it to exist
     validations:

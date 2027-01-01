@@ -211,6 +211,18 @@ class ConsistentPolicies(unittest.TestCase):
         self.assertNotIn("mysql", check_scripts.PLATFORMS)
         self.assertFalse(os.path.exists(os.path.join(ROOT, "mysql")))
 
+    def test_issue_form_options_are_not_read_as_yaml_booleans(self):
+        # GitHub reads the forms as YAML 1.1, where a bare Yes, No, On or Off is a
+        # boolean, and a form with a non-text dropdown option is silently not offered.
+        bare = re.compile(r"^\s*-\s+(y|n|yes|no|on|off|true|false|null|~)\s*$", re.IGNORECASE)
+        directory = os.path.join(ROOT, ".github", "ISSUE_TEMPLATE")
+        for name in sorted(os.listdir(directory)):
+            if not name.endswith((".yml", ".yaml")):
+                continue
+            for number, line in enumerate(read(".github/ISSUE_TEMPLATE/" + name).splitlines(), 1):
+                with self.subTest(form=name, line=number):
+                    self.assertIsNone(bare.match(line), "quote this value so it stays text: " + line.strip())
+
     def test_the_old_header_template_still_links_to_the_new_home(self):
         text = read("SQL_HEADER_TEMPLATE.md")
         self.assertIn("docs/script-header.md", text)
