@@ -87,7 +87,7 @@ A few limits are worth knowing about.
 
 - The list holds individual usernames. Teams aren't supported, because the read-only token that the check runs with can't list team members.
 - Everyone on the list should have write access to the repository, so that their review counts for branch protection as well.
-- Right now there is a single designated reviewer, who is also the repository owner. Nobody can approve their own pull request, so the owner's own risky changes can't pass this check without a second person. Until there is one, the owner can merge such a pull request by using the repository administrator bypass in the branch ruleset, which is an explicit choice and is recorded in the pull request. Adding a second maintainer is the proper fix.
+- There are two designated reviewers, amyabelsql and jakeabel, and each can approve the other's risky changes. Nobody can approve their own pull request, so a flagged change from either of them needs the other one. If only one of them is available, the repository administrator bypass in the branch ruleset is the way out, which is an explicit choice that should be explained in the pull request.
 - Approval from the designated reviewers is enforced through a required status check in the branch ruleset. The [repository settings guide](repository-settings.md) lists what is applied and what depends on the plan or on the repository being public.
 
 ### Pull requests from forks

@@ -7,17 +7,17 @@ This is the list to work through before the repository goes public. It links the
 | Issue | Topic | What was done | What is left |
 |---|---|---|---|
 | #4 | Launch scope | Recommendation prepared on the issue. | The owner picks the scope. |
-| #5 | History and content review | Every branch and the whole history were scanned, and issues and pull requests were read. Nothing sensitive was found. | The owner reviews the findings and picks who signs off. |
-| #6 | Branch protection | The ruleset is applied and tested, with its single maintainer limit written down. Access was reviewed and the findings are on the issue. | The owner lowers the organization's default repository permission, accepts the single maintainer limit, and adds a second maintainer when possible. |
+| #5 | History and content review | Every branch and the whole history were scanned, and issues and pull requests were read. Nothing sensitive was found. The old branch with the MySQL folders was deleted at the owner's request. | The owner reviews the findings and signs off. |
+| #6 | Branch protection | The ruleset is applied and tested. Access was reviewed and the findings are on the issue. jakeabel is the second maintainer. | The owner lowers the organization's default repository permission, and accepts the rules' limits. |
 | #7 | Security policy | The policy is written and uses private vulnerability reporting. | A real security contact, and turning reporting on at launch. |
 | #8 | Safety rules | [Script safety rules](script-safety-rules.md). | Nothing. |
 | #9 | Review checklist | [Review and testing checklist](review-checklist.md). | Nothing. |
-| #10 | CI and risky change approval | [Automated checks](automated-checks.md), with tests. The approval check failed on a test pull request until an approval was possible, as described in the section on pull request tests below. | A second designated reviewer, so that the approval can cover the owner's own changes. |
+| #10 | CI and risky change approval | [Automated checks](automated-checks.md), with tests. The approval check failed on a test pull request until an approval was possible, as described in the section on pull request tests below. jakeabel is now a second designated reviewer. | Try the approval path with jakeabel on a test pull request, and try a pull request from a fork once the repository is public. |
 | #11 | Secret scanning and dependencies | [Repository settings](repository-settings.md). | The owner accepts the remaining gaps. |
 | #12 | Community | README, CONTRIBUTING, the code of conduct and [scope and triage](triage-and-labels.md). | A real contact for conduct reports. |
 | #13 | Licensing and rights | [Licensing and attribution](licensing-and-attribution.md). | The owner confirms the copyright holder and the rights questions. |
 | #14 | This checklist | It's here. | The go or no-go decision. |
-| #15 | Templates | Script templates and issue forms. | Nothing. |
+| #15 | Templates | Script templates and issue forms, opened in the GitHub issue creation flow from a signed-in account. | Nothing. |
 | #16 | Pull request template | The pull request template, tried with a script change and a documentation-only change. | Nothing. |
 | #17 | How-to | [How to contribute](how-to-contribute.md), kept in the repository, with a wiki home page that points to it. | Restrict wiki editing to collaborators. |
 
@@ -58,17 +58,17 @@ These depend on the repository being public, or on a person using the web interf
 The pull request template and the approval check were tried on real pull requests, so that what is written in the guides has been seen working.
 
 - A pull request that changed only an issue form and a test passed both checks, because it had no script in it. The pull request that recorded these results changed only documentation, and it passed both checks as well.
-- GitHub's API reports the pull request template as detected for the repository. Seeing it pre-filled in the web form for a new pull request needs a signed-in browser, so it's worth a quick look at launch.
+- GitHub's API reports the pull request template as detected for the repository, and the new pull request form in a signed-in browser showed every section of the template. When a branch has a single commit, GitHub puts that commit's message above the template, which is harmless and can be deleted.
 - A draft pull request that added a script with the label Makes changes passed the "Check scripts" check and failed the "Risky change approval" check. The message named the file, the reason, and the commit that needed an approval. It was closed without merging.
 - A comment review on that pull request started the approval check again and it still failed, so only an approving review counts. An attempt to approve it as its own author was refused by GitHub, which is the single maintainer limit in practice.
-- The path where a designated reviewer other than the author approves the latest commit could not be tried, because there is only one designated reviewer. It is covered by the unit tests and should be tried for real when a second reviewer is added.
+- The path where a designated reviewer other than the author approves the latest commit hadn't been tried when this was written, because there was only one designated reviewer. jakeabel has since been added, so a test pull request is the next step, and the result belongs here. It is covered by the unit tests in the meantime.
 - A pull request from a fork could not be tried, because forking is off while the repository is private.
 
 ## Things to tidy before launch
 
-- [ ] Look at the issue chooser page at /issues/new/choose in a browser that's signed in, and confirm that both forms are listed and blank issues are off. GitHub's API doesn't list issue forms, so this can only be confirmed by looking. The first version of the script request form had an unquoted Yes in a dropdown, which GitHub reads as a boolean, and it was fixed in a later pull request, so the page is worth one look.
+- [x] Look at the issue chooser page at /issues/new/choose in a browser that's signed in. Both forms are listed, and each one opens with its required fields marked. GitHub's API doesn't list issue forms, so this can only be confirmed by looking. The first version of the script request form had an unquoted Yes in a dropdown, which GitHub reads as a boolean, and it was fixed in a later pull request. A signed-in maintainer also sees a "Blank issue (Maintainers only)" link even when blank issues are off, so the logged-out check at launch is what confirms that other people can't use it.
 - [ ] A third-party status called continuous-integration/jenkins/pr-merge appears on pull requests and fails with "This commit cannot be built". It doesn't come from this repository's workflows and isn't required, but it will confuse contributors. Remove the webhook or the integration that posts it, or fix its job, before launch.
-- [ ] Delete the old branch copilot/setup-dba-scripts-repo. It still contains the MySQL folders that were removed from the main branch, and anyone who clones the public repository would see them.
+- [x] Delete the old branch copilot/setup-dba-scripts-repo. It still contained the MySQL folders that were removed from the main branch. The owner approved deleting it, and it had no commits that weren't already in the main branch.
 - [ ] Confirm that the person with admin access who isn't a member of the organization should keep it.
 - [ ] A repository webhook sends push and pull request events to a server outside GitHub, and it has TLS certificate checking turned off. It isn't part of this repository's files and nothing here depends on it. Confirm that it's yours and that it's still wanted, then turn certificate checking on or remove it, in the repository's webhook settings, before launch. It was left in place because removing it could break something that the owner relies on.
 - [ ] Decide whether the personal email addresses in the author lines of old commits are acceptable. Git history can't be changed without rewriting it, so this is better decided now than after launch.
@@ -78,7 +78,8 @@ The pull request template and the approval check were tried on real pull request
 ## Decisions that belong to the owner
 
 - [ ] Launch scope. The recommendation is to launch with the scripts already drafted on the website, put through the review process on this page, before adding others.
-- [ ] Who approves risky changes, and who is the second maintainer.
+- [x] Who approves risky changes, and who is the second maintainer. The owner chose jakeabel as the second maintainer and reviewer.
+- [ ] After the organization's default repository permission is lowered, check that jakeabel still has write access on the repository, because it's the direct access that keeps the approval rules working.
 - [ ] Who receives security reports and conduct reports, with a real address if there is one. The policies use GitHub's private reporting until then.
 - [ ] The copyright holder in the LICENSE file. The recommendation is to keep DBAGarage, with contributors keeping the copyright in their own scripts.
 - [ ] Any accepted risks in the branch protection and dependency settings.

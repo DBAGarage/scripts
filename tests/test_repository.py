@@ -234,6 +234,15 @@ class ConsistentPolicies(unittest.TestCase):
 
         self.assertTrue(approval_gate.parse_reviewers(read(".github/designated-reviewers.txt")))
 
+    def test_every_designated_reviewer_is_also_a_code_owner(self):
+        import approval_gate
+
+        owners = set(re.findall(r"@([A-Za-z0-9-]+)", read(".github/CODEOWNERS")))
+        owners = {name.lower() for name in owners}
+        for reviewer in approval_gate.parse_reviewers(read(".github/designated-reviewers.txt")):
+            with self.subTest(reviewer=reviewer):
+                self.assertIn(reviewer.lower(), owners)
+
 
 class Documents(unittest.TestCase):
     BANNED = ["leverage", "seamless", "robust", "fell short", "reached for", "the big idea", "delve", "game-changer"]
