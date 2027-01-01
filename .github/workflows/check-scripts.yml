@@ -38,10 +38,11 @@ jobs:
       - name: Run the unit tests
         run: python3 -m unittest discover -s tests -v
 
+      # The steps below run even when an earlier step failed, so one run lists every problem.
       - name: Check headers, risky operations, forbidden files and secrets
+        if: ${{ !cancelled() }}
         run: python3 tools/check_scripts.py --format github
 
-      # The steps below run even when an earlier step failed, so one run lists every problem.
       - name: Install gitleaks
         if: ${{ !cancelled() }}
         run: |
