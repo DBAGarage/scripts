@@ -1,0 +1,43 @@
+name: Risky change approval
+
+# Scripts that change data or settings, and scripts the checker cannot fully read, need an
+# approving review from a designated reviewer on the current commit. A label or a checkbox
+# in the pull request cannot satisfy this check. See docs/automated-checks.md.
+#
+# It only reads the pull request and its reviews with a read-only token, and it never runs
+# a submitted script, so it is safe for pull requests from forks. Do not switch it to
+# pull_request_target.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: risky-change-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Risky change approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require an approval when the changes need one
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 tools/approval_gate.py

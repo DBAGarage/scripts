@@ -1,0 +1,69 @@
+name: Check scripts
+
+# This workflow only reads the files in the pull request. It never connects to a database,
+# never runs a submitted script, and never uses a secret, so it is safe to run on pull
+# requests from forks. Do not switch it to pull_request_target. That trigger gives the
+# workflow a token with write access to code that a stranger controls.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-scripts-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  # From the checksums file published with the release. Update both values together.
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  check:
+    name: Check scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run the unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check headers, risky operations, forbidden files and secrets
+        run: python3 tools/check_scripts.py --format github
+
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          mkdir -p "${RUNNER_TEMP}/gitleaks"
+          tar -xzf gitleaks.tar.gz -C "${RUNNER_TEMP}/gitleaks" gitleaks
+          rm gitleaks.tar.gz
+
+      - name: Scan the new commits for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          # Commits are scanned, not only the final files, because a secret that was added and
+          # removed in a later commit is still in the history and still exposed.
+          range=""
+          if [ -n "${BASE_SHA}" ]; then
+            range="${BASE_SHA}..HEAD"
+          elif [ -n "${BEFORE_SHA}" ] && [ "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+            range="${BEFORE_SHA}..HEAD"
+          fi
+          if [ -n "${range}" ]; then
+            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --no-banner --log-opts="${range}" .
+          else
+            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --no-banner .
+          fi
