@@ -8,7 +8,7 @@ This is the list to work through before the repository goes public. It links the
 |---|---|---|---|
 | #4 | Launch scope | Recommendation prepared on the issue. | The owner picks the scope. |
 | #5 | History and content review | Every branch and the whole history were scanned, and issues and pull requests were read. Nothing sensitive was found. | The owner reviews the findings and picks who signs off. |
-| #6 | Branch protection | The ruleset is applied and tested, with its single maintainer limit written down. | The owner accepts the limit, and adds a second maintainer when possible. |
+| #6 | Branch protection | The ruleset is applied and tested, with its single maintainer limit written down. Access was reviewed and the findings are on the issue. | The owner lowers the organization's default repository permission, accepts the single maintainer limit, and adds a second maintainer when possible. |
 | #7 | Security policy | The policy is written and uses private vulnerability reporting. | A real security contact, and turning reporting on at launch. |
 | #8 | Safety rules | [Script safety rules](script-safety-rules.md). | Nothing. |
 | #9 | Review checklist | [Review and testing checklist](review-checklist.md). | Nothing. |
@@ -50,7 +50,8 @@ These depend on the repository being public, or on a person using the web interf
 - [x] The ruleset is applied, and its settings were read back from GitHub.
 - [x] A direct push to the main branch is refused, with a message that a pull request and both checks are required.
 - [x] A pull request is blocked until the checks, the approval and the code owner review are in place. The pull request that recorded these results was merged with the administrator bypass, which also shows that the bypass works.
-- [ ] Confirm who holds the admin role. Anyone with it can use the bypass.
+- [ ] Lower the organization's default repository permission. It is set to admin, which gives every organization member admin access to this repository, including the ability to change its settings and use the ruleset bypass. Write or read is the usual choice. It is an organization-wide setting that affects other repositories, so it was left alone here.
+- [ ] Turn on the two-factor authentication requirement for the organization, because it isn't required today and a public project should not depend on members remembering to turn it on.
 
 ## What was tried in pull requests
 
@@ -69,6 +70,7 @@ The pull request template and the approval check were tried on real pull request
 - [ ] A third-party status called continuous-integration/jenkins/pr-merge appears on pull requests and fails with "This commit cannot be built". It doesn't come from this repository's workflows and isn't required, but it will confuse contributors. Remove the webhook or the integration that posts it, or fix its job, before launch.
 - [ ] Delete the old branch copilot/setup-dba-scripts-repo. It still contains the MySQL folders that were removed from the main branch, and anyone who clones the public repository would see them.
 - [ ] Confirm that the person with admin access who isn't a member of the organization should keep it.
+- [ ] A repository webhook sends push and pull request events to a server outside GitHub, and it has TLS certificate checking turned off. It isn't part of this repository's files and nothing here depends on it. Confirm that it's yours and that it's still wanted, then turn certificate checking on or remove it, in the repository's webhook settings, before launch. It was left in place because removing it could break something that the owner relies on.
 - [ ] Decide whether the personal email addresses in the author lines of old commits are acceptable. Git history can't be changed without rewriting it, so this is better decided now than after launch.
 - [ ] Check that the website's links to this repository still work, and update the address of the repository in its footer and buttons if the name changes.
 - [ ] Read the website's about page against what is true. It says that the site keeps no copy of the scripts, but its list contains copies, and it promises that each script is tested on every platform it supports. Make the text match how the project really works.
