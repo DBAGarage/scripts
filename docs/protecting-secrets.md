@@ -42,7 +42,7 @@ pip install pre-commit
 pre-commit install
 ```
 
-After that, a commit stops when something is wrong and tells you what to fix. To check everything at once, run `pre-commit run --all-files`. The hooks download gitleaks the first time they run, which needs a working Go installation or network access that your machine may not allow. If that is a problem, the pull request check will still run it for you, and `python3 tools/check_scripts.py` needs nothing at all.
+After that, a commit stops when something is wrong and tells you what to fix. To check everything at once, run `pre-commit run --all-files`. The first run takes a few minutes because pre-commit sets up the hooks, including gitleaks, and it needs network access to do that. If a hook can't be set up on your machine, the pull request check still scans for secrets, and `python3 tools/check_scripts.py` needs nothing installed.
 
 If you have gitleaks installed, `make secrets` scans the working tree and the full history.
 
