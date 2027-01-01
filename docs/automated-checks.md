@@ -38,7 +38,7 @@ The check also reports warnings, which don't fail the build, for things like int
 
 Email addresses are never treated as secrets, so contact addresses in headers pass.
 
-The Git history of the pull request is also scanned with gitleaks, which looks for known token formats and high entropy strings in every commit. This matters because a secret that was added and removed within the same pull request is still in the history, and it is still exposed.
+The Git history of the pull request is also scanned with gitleaks, which looks for known token formats and high entropy strings in every commit. This matters because a secret that was added and removed within the same pull request is still in the history, and it is still exposed. The scan runs even when the file check fails, so one run lists every problem, and it shows the rule, the file, the line and the commit with the value hidden.
 
 ## Finding risky operations
 

@@ -41,7 +41,9 @@ jobs:
       - name: Check headers, risky operations, forbidden files and secrets
         run: python3 tools/check_scripts.py --format github
 
+      # The steps below run even when an earlier step failed, so one run lists every problem.
       - name: Install gitleaks
+        if: ${{ !cancelled() }}
         run: |
           curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
@@ -50,6 +52,7 @@ jobs:
           rm gitleaks.tar.gz
 
       - name: Scan the new commits for secrets
+        if: ${{ !cancelled() }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
@@ -63,7 +66,7 @@ jobs:
             range="${BEFORE_SHA}..HEAD"
           fi
           if [ -n "${range}" ]; then
-            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --no-banner --log-opts="${range}" .
+            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --verbose --no-banner --log-opts="${range}" .
           else
-            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --no-banner .
+            "${RUNNER_TEMP}/gitleaks/gitleaks" git --redact --verbose --no-banner .
           fi

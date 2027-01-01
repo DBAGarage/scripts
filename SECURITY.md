@@ -6,7 +6,7 @@ DBA Garage shares scripts that people run on real servers, so a security problem
 
 Use GitHub's private vulnerability reporting. Open the [report form](https://github.com/DBAGarage/scripts/security/advisories/new), describe what you found, and submit it. Only the maintainers can see the report, and you can talk it through with them there.
 
-If you can't use that form, open a normal issue that says you need a private way to report a security problem, and leave out every detail of the problem itself. A maintainer will arrange something else with you.
+If you can't use that form, for example because you don't have a GitHub account, open a normal issue that says you need a private way to report a security problem, and leave out every detail of the problem itself. A maintainer will arrange something else with you.
 
 Please don't open a public issue or pull request, or post in a discussion, with the details of a vulnerability.
 

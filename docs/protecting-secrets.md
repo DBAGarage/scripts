@@ -28,8 +28,8 @@ Several layers catch a mistake at different points, and each one covers what the
 
 - The .gitignore file keeps the usual suspects out of your working copy, such as environment files, keys, certificates, PostgreSQL password files, connection string files, backups, database files and exports. It only stops accidental adds, and someone can still force one.
 - The pre-commit hooks run on your computer each time you commit. They check for private keys, large files and secrets, and they run the same checker that the pull request does.
-- The "Check scripts" check on every pull request rejects forbidden file types and looks for secrets inside files. It also runs gitleaks over the commits in the pull request. Messages give the rule, the file and the line, and never the value.
-- GitHub secret scanning and push protection watch the repository itself. Push protection can stop a push that contains a known secret before it lands. The [repository settings guide](repository-settings.md) says what is turned on.
+- The "Check scripts" check on every pull request rejects forbidden file types and looks for secrets inside files. It also runs gitleaks over the commits in the pull request, so a secret that was added and then removed in a later commit is still found. Messages give the rule, the file and the line, and never the value. A pull request can't be merged while this check is failing.
+- GitHub secret scanning and push protection watch the repository itself. Push protection stops a push that contains a token or password it recognizes before it lands, and that includes a password inside a .env file or a connection string. It doesn't know about a value it has no pattern for, which is why the other layers are there. The [repository settings guide](repository-settings.md) says what is turned on and what was tried.
 
 None of these is perfect, and a clean result doesn't prove a commit is free of secrets. Please read your own diff before you push.
 
