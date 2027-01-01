@@ -175,6 +175,13 @@ class Workflows(unittest.TestCase):
             with self.subTest(workflow=name):
                 self.assertNotIn("secrets.", text)
 
+    def test_every_gitleaks_scan_hides_the_values_it_finds(self):
+        for name, text in {**self.workflows(), "Makefile": read("Makefile")}.items():
+            for line in text.split("\n"):
+                if re.search(r"gitleaks\S*\s+(git|dir)\b", line):
+                    with self.subTest(file=name, line=line.strip()):
+                        self.assertIn("--redact", line)
+
     def test_the_check_names_match_what_the_docs_and_ruleset_expect(self):
         names = " ".join(self.workflows().values())
         self.assertIn("name: Check scripts", names)
