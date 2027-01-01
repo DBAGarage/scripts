@@ -9,7 +9,7 @@ The website doesn't read this repository automatically. Its script list is a han
 That is why the layout in this repository is treated as a contract with the website.
 
 - The folder path is the platform and the category. The platform folders are sqlserver and postgres, and the category folders are backup, maintenance, monitoring, performance and security.
-- The file name, without its extension, is the script's id, so renaming a file breaks the link on the site.
+- The file name, without its extension, is the script's id in the listing tool, so renaming a file changes the id and breaks the link on the site. Ten of the twelve scripts on the site today use their file name as the id. The other two, the PostgreSQL active queries and unused indexes scripts, have ids that start with pg-, because the site's list is written by hand. When a file name is used on both platforms, the listing tool gives each one its platform folder as a prefix so that no two ids match.
 - The header field names used by the old header template are unchanged, and the new fields are additions, so nothing the site relies on has moved.
 
 ## What each header field turns into
