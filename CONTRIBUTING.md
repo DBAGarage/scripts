@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions, script requests, and problem reports are welcome. This page is the short version, and the full walkthrough is in the [how-to guide](docs/how-to-contribute.md). All of the guides are listed in the [docs index](docs/README.md).
+Contributions, script requests, and problem reports are welcome. This page is the short version, and the full walkthrough is in the [how-to guide](docs/how-to-contribute.md). All of the guides are listed in the [docs index](docs/README.md). The [wiki](https://github.com/DBAGarage/scripts/wiki) only points back to them, so the repository stays the one place the rules are kept.
 
 ## Contributing a script
 
