@@ -6,7 +6,7 @@ Browse the [SQL Server](sql-server/) or [PostgreSQL](postgres/) scripts, or read
 
 ## Folder layout
 
-Scripts are grouped by platform, then by topic. Each one is written in T-SQL, PostgreSQL SQL, PL/pgSQL or PowerShell (or Bash or Python when a job needs them), and its header names the language and anything it depends on. The language is not a folder.
+Scripts are grouped by platform, then by topic, then by language. The topic and the language also become the script's tags on the website.
 
 ```text
 sql-server/
@@ -29,6 +29,15 @@ postgres/
   troubleshooting/
 ```
 
+Inside each topic, a script goes in the folder for its language, for example `sql-server/always-on/t-sql/ag-health.sql`. A language folder is created with the first script in it.
+
+| Platform | Language folders |
+|---|---|
+| sql-server | t-sql (.sql files), powershell (.ps1 files) |
+| postgres | sql (.sql files), bash (.sh files), powershell (.ps1 files) |
+
+The checker makes sure the language folder, the file extension and the Language line in the script's header agree.
+
 [templates](templates/) holds a script template for each language, [docs](docs/README.md) holds the guides, and [tools](tools/) and [tests](tests/) hold the checker that reviews every pull request. The [naming guide](docs/file-naming-and-layout.md) explains how to name a script.
 
 ## Safety labels
@@ -45,7 +54,7 @@ Read any script before you run it, and test it on a non-production server first.
 ## Contributing
 
 1. Fork the repository and make a branch.
-2. Copy the template for your language from [templates](templates/) into the right platform and topic folder.
+2. Copy the template for your language from [templates](templates/) into the right platform, topic and language folder.
 3. Fill in the header.
 4. Test on a non-production server, then run `python3 tools/check_scripts.py`.
 5. Open a pull request and fill in the form.

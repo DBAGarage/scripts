@@ -5,8 +5,8 @@ You can contribute a script, request one or report a problem. The [how-to guide]
 ## Contributing a script
 
 1. Fork the repository and make a branch.
-2. Copy the template for your language from [templates](templates/) into the right platform and topic folder. The [naming and layout guide](docs/file-naming-and-layout.md) shows where a script goes.
-3. Fill in every header field, following the [header reference](docs/script-header.md), and label the script Read-only or Makes changes under the [safety rules](docs/script-safety-rules.md). Bash and Python scripts use the same fields in `#` comments.
+2. Copy the template for your language from [templates](templates/) into the right platform, topic and language folder. The [naming and layout guide](docs/file-naming-and-layout.md) shows where a script goes.
+3. Fill in every header field, following the [header reference](docs/script-header.md), and label the script Read-only or Makes changes under the [safety rules](docs/script-safety-rules.md). Bash scripts use the same fields in `#` comments.
 4. Test on a non-production server, on each version you list, using the [testing checklist](docs/review-checklist.md). If you can't test a version, say so and don't claim it. Then run `python3 tools/check_scripts.py` (`py tools\check_scripts.py` on Windows). A script that changes things also needs an extra approval, explained in the [automated checks guide](docs/automated-checks.md).
 5. Open a pull request and fill in the form. It asks for your header details, your test results and a confirmation that you can share the script under the MIT license.
 

@@ -5,7 +5,7 @@
     python tools/catalog.py --format json      every header field as JSON
     python tools/catalog.py --format site      the fields the dbagarage.com Scripts section uses
 
-Only scripts in sql-server/<topic>/ and postgres/<topic>/ are listed, and
+Only scripts in sql-server/<topic>/<language>/ and postgres/<topic>/<language>/ are listed, and
 only when their header passes the checks. Scripts with a broken header are
 skipped with a warning on stderr. Contact details are never listed.
 """
@@ -30,7 +30,7 @@ def build_catalog(root: str):
     for rel in check_scripts.discover(root, [], None):
         info = check_scripts.classify(rel)
         ext = posixpath.splitext(rel)[1].lower()
-        if info.kind != "catalog" or ext not in script_header.EXTENSIONS or len(info.parts) != 3:
+        if info.kind != "catalog" or ext not in script_header.EXTENSIONS or len(info.parts) != 4:
             continue
         result = check_scripts.check_file(root, rel)
         if any(i.severity == "error" for i in result.issues) or result.header is None:
@@ -50,16 +50,39 @@ def build_catalog(root: str):
 
 
 def unique_ids(entries):
-    """Make the ids unique across platforms.
+    """Make the ids unique.
 
-    A script that exists for both platforms can share a file name, which is encouraged because
-    it helps people find the pair. The website needs one id per script, so when a file name is
-    used on both platforms, each of them gets its platform folder as a prefix.
+    The same file name can be used on both platforms, or in two language folders, which is
+    encouraged because it helps people find the matching scripts. The website needs one id per
+    script, so a shared name gets the platform as a prefix when it is used on both platforms,
+    and the language folder as a suffix when it is used in two languages on one platform. If
+    that still isn't enough, the id is the whole path.
     """
-    counts = {}
+    def folders(entry):
+        return entry["file"].split("/")
+
+    groups = {}
     for entry in entries:
+        groups.setdefault(entry["id"], []).append(entry)
+    renamed = []
+    for entry in entries:
+        same = groups[entry["id"]]
+        if len(same) == 1:
+            renamed.append(entry)
+            continue
+        platform, _topic, language = folders(entry)[:3]
+        new_id = entry["id"]
+        if len({folders(o)[0] for o in same}) > 1:
+            new_id = f"{platform}-{new_id}"
+        if len({folders(o)[2] for o in same if folders(o)[0] == platform}) > 1:
+            new_id = f"{new_id}-{language}"
+        renamed.append(dict(entry, id=new_id))
+    counts = {}
+    for entry in renamed:
         counts[entry["id"]] = counts.get(entry["id"], 0) + 1
-    return [dict(e, id=f"{e['platform']}-{e['id']}") if counts[e["id"]] > 1 else e for e in entries]
+    return [
+        dict(e, id=posixpath.splitext(e["file"])[0].replace("/", "-")) if counts[e["id"]] > 1 else e for e in renamed
+    ]
 
 
 def tags(entry):
@@ -74,6 +97,7 @@ def site_entry(entry):
         "name": entry["name"],
         "platform": entry["platform"],
         "category": layout.topic_title(entry["category"]),
+        "language": entry["language"],
         "tags": tags(entry),
         "safety": "read" if entry["safety"] == "Read-only" else "write",
         "summary": entry["description"],

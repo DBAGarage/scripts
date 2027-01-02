@@ -8,8 +8,8 @@ The website doesn't read this repository. Its script list is a hand-maintained f
 
 The layout here is therefore a contract with the site.
 
-- The folder path is the platform and the topic, which the site calls the category. The platform folders are sql-server and postgres. The topic folders are in tools/layout.py and the [how-to guide](how-to-contribute.md#step-4-pick-the-folder).
-- The file name without its extension is the script's id in the listing tool, so renaming a file changes the id and breaks the site's link. Ten of the twelve scripts on the site use their file name as the id. The two PostgreSQL scripts for active queries and unused indexes use ids that start with pg-. When a file name is used on both platforms, the listing tool prefixes each id with its platform folder.
+- The folder path is the platform, the topic (which the site calls the category) and the language. The platform folders are sql-server and postgres. The topic and language folders are in tools/layout.py and the [how-to guide](how-to-contribute.md#step-4-pick-the-folder).
+- The file name without its extension is the script's id in the listing tool, so renaming a file changes the id and breaks the site's link. Ten of the twelve scripts on the site use their file name as the id. The two PostgreSQL scripts for active queries and unused indexes use ids that start with pg-. When a file name is used on both platforms, the listing tool prefixes each id with its platform folder, and when it is used in two languages on one platform, it adds the language folder to the end, for example last-backup-t-sql and last-backup-powershell.
 - Existing header field names are unchanged. New fields are additions.
 
 ## What the website's list has to change
@@ -19,22 +19,22 @@ The list is in another repository, so this page records only what it needs. The 
 - Change the platform id `sqlserver` to `sql-server`, in the platform list and in each SQL Server script. The id `postgres` stays.
 - Replace the category list, which has five names today, with the topics Always On, Backup & Recovery, Change Data Capture, Health checks, Maintenance, Performance, Replication, Security and Troubleshooting. Monitoring was merged into Health checks. The site needs only the topics that hold scripts.
 - Change each script's `file` to its new path. The table below suggests where the twelve scripts could go. Each script has its own tracking issue, #37 to #48.
-- The listing tool's site format now adds a `tags` list to each script (topic, language and safety label), so the site can show language tags without anyone writing them twice.
+- The listing tool's site format now adds a `language` field and a `tags` list to each script (topic, language and safety label), so the site can filter and tag by language without anyone writing it twice.
 
 | Script on the site | Suggested file |
 |---|---|
-| blocking-sessions | sql-server/troubleshooting/blocking-sessions.sql |
-| top-queries-cpu | sql-server/performance/top-queries-cpu.sql |
-| missing-indexes | sql-server/performance/missing-indexes.sql |
-| wait-stats-snapshot | sql-server/performance/wait-stats-snapshot.sql |
-| backup-history | sql-server/backup/backup-history.sql |
-| index-fragmentation | sql-server/maintenance/index-fragmentation.sql |
-| index-maintenance | sql-server/maintenance/index-maintenance.sql |
-| orphaned-users | sql-server/security/orphaned-users.sql |
-| file-space | sql-server/health-checks/file-space.sql |
-| pg-active-queries | postgres/troubleshooting/active-queries.sql |
-| pg-unused-indexes | postgres/performance/unused-indexes.sql |
-| tables-needing-vacuum | postgres/maintenance/tables-needing-vacuum.sql |
+| blocking-sessions | sql-server/troubleshooting/t-sql/blocking-sessions.sql |
+| top-queries-cpu | sql-server/performance/t-sql/top-queries-cpu.sql |
+| missing-indexes | sql-server/performance/t-sql/missing-indexes.sql |
+| wait-stats-snapshot | sql-server/performance/t-sql/wait-stats-snapshot.sql |
+| backup-history | sql-server/backup/t-sql/backup-history.sql |
+| index-fragmentation | sql-server/maintenance/t-sql/index-fragmentation.sql |
+| index-maintenance | sql-server/maintenance/t-sql/index-maintenance.sql |
+| orphaned-users | sql-server/security/t-sql/orphaned-users.sql |
+| file-space | sql-server/health-checks/t-sql/file-space.sql |
+| pg-active-queries | postgres/troubleshooting/sql/active-queries.sql |
+| pg-unused-indexes | postgres/performance/sql/unused-indexes.sql |
+| tables-needing-vacuum | postgres/maintenance/sql/tables-needing-vacuum.sql |
 
 ## What each header field becomes
 
@@ -65,4 +65,4 @@ These print a Markdown table, every header field as JSON, and the fields in the 
 
 ## Changes that need a site change first
 
-Renaming a platform or topic folder, renaming a script file and changing an existing header field name each break the site. Tell the site's maintainers first and agree a matching change. Adding a field, a topic or a script doesn't break it, although the site has to add a new topic to its category list before the script appears in the right filter.
+Renaming a platform, topic or language folder, renaming a script file and changing an existing header field name each break the site. Tell the site's maintainers first and agree a matching change. Adding a field, a topic, a language or a script doesn't break it, although the site has to add a new topic to its category list before the script appears in the right filter.

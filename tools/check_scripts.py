@@ -101,8 +101,46 @@ def folder_hint(parts: tuple) -> str:
         replacement = layout.RETIRED_TOPICS.get(parts[1])
         if replacement:
             return f" The {parts[1]} folder was merged into {replacement}."
-        if len(parts) > 3 and layout.squash(parts[2]) in layout.LANGUAGE_FOLDERS:
-            return f" Languages don't get their own folder. Put the script directly in {parts[0]}/{parts[1]}/, because its header and file extension already say the language."
+    return ""
+
+
+def no_folder_for(platform: str, ext: str) -> str:
+    languages = ", ".join(f"{lang} ({layout.LANGUAGES[lang][1]})" for lang in layout.PLATFORMS[platform]["languages"])
+    return (
+        f"{platform} has no language folder for {ext} files. Its language folders are {languages}. "
+        "Open an issue if a script needs another language."
+    )
+
+
+def location_problem(parts: tuple, ext: str) -> str:
+    """Why a script in a platform folder is in the wrong place, or an empty string when it is fine."""
+    platform = parts[0]
+    topics = layout.PLATFORMS[platform]["topics"]
+    languages = layout.PLATFORMS[platform]["languages"]
+    expected = layout.language_for_extension(platform, ext)
+    where = (
+        f"Scripts go in {platform}/<topic>/<language>/, where the topic is one of {', '.join(topics)} "
+        f"and the language is one of {', '.join(languages)}."
+    )
+    if len(parts) < 3 or parts[1] not in topics:
+        return "is in the wrong place. " + where + folder_hint(parts)
+    if len(parts) == 3:
+        if expected:
+            return f"is directly in the topic folder. Put it in {platform}/{parts[1]}/{expected}/, the folder for its language."
+        return "is directly in the topic folder. " + no_folder_for(platform, ext)
+    if parts[2] not in languages:
+        suggestion = layout.suggest_language(platform, parts[2])
+        if suggestion:
+            return f"is in a folder named '{parts[2]}', which should be named {suggestion}. The language folders for {platform} are {', '.join(languages)}."
+        if expected:
+            return f"is in '{parts[2]}', which isn't a language folder. Put it in {platform}/{parts[1]}/{expected}/, the folder for its language."
+        return f"is in '{parts[2]}', which isn't a language folder. " + no_folder_for(platform, ext)
+    if len(parts) > 4:
+        return f"is in a folder below {platform}/{parts[1]}/{parts[2]}/. Put it directly in the language folder, with no deeper folders."
+    if layout.LANGUAGES[parts[2]][1] != ext:
+        if expected:
+            return f"is a {ext} file in the {parts[2]} folder. Move it to {platform}/{parts[1]}/{expected}/."
+        return f"is a {ext} file in the {parts[2]} folder. " + no_folder_for(platform, ext)
     return ""
 
 
@@ -157,6 +195,16 @@ def check_file(root: str, rel: str) -> FileResult:
     if os.path.islink(full):
         add("error", 1, 1, "symlink", "is a symbolic link. Symbolic links are not accepted because they can point outside the repository.")
         return result
+    if info.kind == "catalog" and not result.is_script and posixpath.basename(rel) != "README.md":
+        add(
+            "error",
+            1,
+            1,
+            "unsupported-file",
+            "isn't a script type this repository accepts. Platform folders hold .sql, .ps1 and .sh scripts and README.md files, "
+            "and Windows batch files aren't accepted because PowerShell covers the same jobs and can be checked.",
+        )
+        return result
     if ext in BINARY_OK:
         return result
 
@@ -189,7 +237,7 @@ def check_file(root: str, rel: str) -> FileResult:
     if info.kind == "tooling":
         if ext in {".py", ".sh"}:
             return result
-        add("error", 1, 1, "script-location", "is a script file in a folder for repository tooling. Scripts belong in sql-server/<topic>/ or postgres/<topic>/.")
+        add("error", 1, 1, "script-location", "is a script file in a folder for repository tooling. Scripts belong in sql-server/<topic>/<language>/ or postgres/<topic>/<language>/.")
         return result
     if info.kind == "other":
         add(
@@ -197,7 +245,7 @@ def check_file(root: str, rel: str) -> FileResult:
             1,
             1,
             "script-location",
-            "is a script file outside the catalog. Put it in sql-server/<topic>/ or postgres/<topic>/." + folder_hint(info.parts),
+            "is a script file outside the catalog. Put it in sql-server/<topic>/<language>/ or postgres/<topic>/<language>/." + folder_hint(info.parts),
         )
         return result
 
@@ -211,17 +259,9 @@ def check_script(result: FileResult, text: str, ext: str, info: PathInfo, add) -
     platform = info.platform
 
     if info.kind == "catalog":
-        topics = layout.PLATFORMS[platform]["topics"]
-        folder_ok = len(info.parts) == 3 and info.parts[1] in topics
-        if not folder_ok:
-            add(
-                "error",
-                1,
-                1,
-                "script-location",
-                f"is in the wrong place. Scripts go directly in {platform}/<topic>/ where the topic is one of {', '.join(topics)}."
-                + folder_hint(info.parts),
-            )
+        problem = location_problem(info.parts, ext)
+        if problem:
+            add("error", 1, 1, "script-location", problem)
         stem = posixpath.splitext(info.parts[-1])[0]
         if ext != posixpath.splitext(info.parts[-1])[1] or not NAME_PATTERN.match(stem) or len(stem) > MAX_NAME_LENGTH:
             add(

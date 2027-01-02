@@ -139,43 +139,43 @@ class GateRun(RepoCase):
         self.assertIn("No script in this pull request needs extra approval", output)
 
     def test_a_read_only_script_passes_without_any_review(self):
-        base, head = self.build({"sql-server/health-checks/blocked-sessions.sql": fixture_text("valid", "tsql-read-only.sql")})
+        base, head = self.build({"sql-server/health-checks/t-sql/blocked-sessions.sql": fixture_text("valid", "tsql-read-only.sql")})
         self.assertEqual(self.gate(base, head, [])[0], 0)
 
     def test_a_script_that_makes_changes_needs_an_approval(self):
-        base, head = self.build({"sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
+        base, head = self.build({"sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
         code, output = self.gate(base, head, [])
         self.assertEqual(code, 1)
         self.assertIn("update-statistics-preview.sql", output)
         self.assertIn("No approval yet", output)
 
     def test_a_designated_approval_on_the_head_commit_passes(self):
-        base, head = self.build({"sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
+        base, head = self.build({"sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
         self.assertEqual(self.gate(base, head, [review("maintainer", "APPROVED", commit=head)])[0], 0)
 
     def test_an_approval_from_before_a_new_push_no_longer_counts(self):
-        base, head = self.build({"sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
+        base, head = self.build({"sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
         code, output = self.gate(base, head, [review("maintainer", "APPROVED", commit=OLD)])
         self.assertEqual(code, 1)
         self.assertIn("older commit", output)
 
     def test_the_author_cannot_approve(self):
-        base, head = self.build({"sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
+        base, head = self.build({"sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")})
         self.assertEqual(self.gate(base, head, [review("maintainer", "APPROVED", commit=head)], author="maintainer")[0], 1)
 
     def test_a_script_with_a_risky_statement_and_a_read_only_label_fails_the_gate_too(self):
         text = with_header() + "DELETE FROM dbo.t WHERE id = 1;\n"
-        base, head = self.build({"sql-server/maintenance/tidy.sql": text})
+        base, head = self.build({"sql-server/maintenance/t-sql/tidy.sql": text})
         self.assertEqual(self.gate(base, head, [])[0], 1)
 
     def test_a_script_that_cannot_be_read_needs_an_approval(self):
-        base, head = self.build({"sql-server/health-checks/blocked-sessions.sql": with_header().encode("utf-16")})
+        base, head = self.build({"sql-server/health-checks/t-sql/blocked-sessions.sql": with_header().encode("utf-16")})
         self.assertEqual(self.gate(base, head, [])[0], 1)
 
     def test_a_pull_request_cannot_add_itself_to_the_reviewer_list(self):
         base, head = self.build(
             {
-                "sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql"),
+                "sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql"),
                 ".github/designated-reviewers.txt": "contributor\n",
             }
         )
@@ -183,7 +183,7 @@ class GateRun(RepoCase):
         self.assertEqual(code, 1)
 
     def test_a_missing_reviewer_list_fails_closed(self):
-        base, head = self.build({"sql-server/maintenance/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")}, reviewers=None)
+        base, head = self.build({"sql-server/maintenance/t-sql/update-statistics-preview.sql": fixture_text("valid", "tsql-makes-changes.sql")}, reviewers=None)
         code, output = self.gate(base, head, [review("maintainer", "APPROVED", commit="x")])
         self.assertEqual(code, 2)
         self.assertIn("fails to be safe", output)

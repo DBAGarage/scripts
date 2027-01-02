@@ -59,7 +59,7 @@ body:
         - PostgreSQL SQL or PL/pgSQL
         - PowerShell
         - Bash
-        - Python
+        - Other
     validations:
       required: true
   - type: dropdown

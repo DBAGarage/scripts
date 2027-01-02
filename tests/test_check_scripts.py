@@ -15,12 +15,12 @@ FAKE_VALUE = "Zq7" + "Lm2Xp9" + "Rt4"
 PRIVATE_KEY = "-----BEGIN " + "RSA PRIVATE KEY-----"
 
 SAMPLES = {
-    "valid/tsql-read-only.sql": "sql-server/health-checks/blocked-sessions.sql",
-    "valid/tsql-makes-changes.sql": "sql-server/maintenance/update-statistics-preview.sql",
-    "valid/pgsql-read-only.sql": "postgres/health-checks/active-queries.sql",
-    "valid/pgsql-makes-changes.sql": "postgres/maintenance/vacuum-one-table.sql",
-    "valid/powershell-read-only.ps1": "sql-server/backup/last-backup.ps1",
-    "valid/powershell-makes-changes.ps1": "sql-server/maintenance/stop-agent-job.ps1",
+    "valid/tsql-read-only.sql": "sql-server/health-checks/t-sql/blocked-sessions.sql",
+    "valid/tsql-makes-changes.sql": "sql-server/maintenance/t-sql/update-statistics-preview.sql",
+    "valid/pgsql-read-only.sql": "postgres/health-checks/sql/active-queries.sql",
+    "valid/pgsql-makes-changes.sql": "postgres/maintenance/sql/vacuum-one-table.sql",
+    "valid/powershell-read-only.ps1": "sql-server/backup/powershell/last-backup.ps1",
+    "valid/powershell-makes-changes.ps1": "sql-server/maintenance/powershell/stop-agent-job.ps1",
 }
 
 
@@ -47,18 +47,18 @@ class ValidScripts(RepoCase):
 
     def test_crlf_line_endings_and_a_utf8_bom_are_fine(self):
         text = fixture_text("valid", "tsql-read-only.sql").replace("\n", "\r\n")
-        self.write("sql-server/health-checks/blocked-sessions.sql", ("\ufeff" + text).encode("utf-8"))
-        self.assertEqual(self.codes("sql-server/health-checks/blocked-sessions.sql", "error"), [])
+        self.write("sql-server/health-checks/t-sql/blocked-sessions.sql", ("\ufeff" + text).encode("utf-8"))
+        self.assertEqual(self.codes("sql-server/health-checks/t-sql/blocked-sessions.sql", "error"), [])
 
     def test_contact_emails_are_not_treated_as_secrets(self):
         for contact in ["someone@mycompany.io", "12345+someone@users.noreply.github.com", "@someone"]:
             with self.subTest(contact=contact):
-                self.write("sql-server/health-checks/blocked-sessions.sql", with_header(Contact=contact) + "SELECT 1;\n")
-                self.assertEqual(self.codes("sql-server/health-checks/blocked-sessions.sql"), [])
+                self.write("sql-server/health-checks/t-sql/blocked-sessions.sql", with_header(Contact=contact) + "SELECT 1;\n")
+                self.assertEqual(self.codes("sql-server/health-checks/t-sql/blocked-sessions.sql"), [])
 
 
 class HeadersAndLabels(RepoCase):
-    path = "sql-server/health-checks/blocked-sessions.sql"
+    path = "sql-server/health-checks/t-sql/blocked-sessions.sql"
 
     def test_missing_header_fails_and_is_flagged(self):
         self.write(self.path, fixture_text("invalid", "missing-header.sql"))
@@ -101,13 +101,13 @@ class HeadersAndLabels(RepoCase):
         self.assertTrue(self.check(self.path).flagged)
 
     def test_postgres_scripts_use_the_postgres_scanner(self):
-        path = "postgres/health-checks/drop-things.sql"
+        path = "postgres/health-checks/sql/drop-things.sql"
         header = with_header(Language="PostgreSQL SQL", Supported_versions="PostgreSQL 12 and later", Tested_on="PostgreSQL 16")
         self.write(path, header + "DO $$ BEGIN DROP TABLE t; END $$;\n")
         self.assertIn("label-mismatch", self.codes(path, "error"))
 
     def test_powershell_scripts_are_pattern_checked_only(self):
-        path = "sql-server/maintenance/clean-up.ps1"
+        path = "sql-server/maintenance/powershell/clean-up.ps1"
         header = with_header(Language="PowerShell").replace("/*", "<#").replace("*/", "#>")
         self.write(path, header + "Invoke-Sqlcmd -Query 'DELETE FROM dbo.t'\n")
         self.assertIn("label-mismatch", self.codes(path, "error"))
@@ -119,17 +119,17 @@ class LocationAndNames(RepoCase):
         return self.codes(rel, "error")
 
     def test_good_names_pass(self):
-        self.assertEqual(self.ok("sql-server/performance/blocking-sessions.sql"), [])
-        self.assertEqual(self.ok("sql-server/security/orphaned-users2.sql"), [])
+        self.assertEqual(self.ok("sql-server/performance/t-sql/blocking-sessions.sql"), [])
+        self.assertEqual(self.ok("sql-server/security/t-sql/orphaned-users2.sql"), [])
 
     def test_bad_names_fail(self):
         for rel in [
-            "sql-server/performance/Blocking Sessions.sql",
-            "sql-server/performance/blocking_sessions.sql",
-            "sql-server/performance/BlockingSessions.sql",
-            "sql-server/performance/" + "a" * 70 + ".sql",
-            "sql-server/performance/-leading-hyphen.sql",
-            "sql-server/performance/double--hyphen.sql",
+            "sql-server/performance/t-sql/Blocking Sessions.sql",
+            "sql-server/performance/t-sql/blocking_sessions.sql",
+            "sql-server/performance/t-sql/BlockingSessions.sql",
+            "sql-server/performance/t-sql/" + "a" * 70 + ".sql",
+            "sql-server/performance/t-sql/-leading-hyphen.sql",
+            "sql-server/performance/t-sql/double--hyphen.sql",
         ]:
             with self.subTest(rel=rel):
                 self.assertIn("script-name", self.ok(rel))
@@ -138,8 +138,12 @@ class LocationAndNames(RepoCase):
         for rel in [
             "script.sql",
             "sql-server/script.sql",
-            "sql-server/unknown-area/script.sql",
-            "sql-server/performance/nested/script.sql",
+            "sql-server/unknown-area/t-sql/script.sql",
+            "sql-server/performance/script.sql",
+            "sql-server/performance/t-sql/nested/script.sql",
+            "sql-server/performance/powershell/script.sql",
+            "sql-server/performance/python/script.sql",
+            "postgres/performance/t-sql/script.sql",
             "docs/script.sql",
             "mysql/performance/script.sql",
         ]:
@@ -154,46 +158,82 @@ class FolderNameHints(RepoCase):
 
     def test_other_spellings_of_the_platform_say_what_to_use(self):
         for rel, wanted in [
-            ("sqlserver/health-checks/active-queries.sql", "sql-server"),
-            ("sql_server/health-checks/active-queries.sql", "sql-server"),
-            ("SQL-Server/health-checks/active-queries.sql", "sql-server"),
-            ("SQLServer/health-checks/active-queries.sql", "sql-server"),
-            ("MSSQL/health-checks/active-queries.sql", "sql-server"),
-            ("PostgreSQL/health-checks/active-queries.sql", "postgres"),
-            ("postgresql/health-checks/active-queries.sql", "postgres"),
-            ("Postgres/health-checks/active-queries.sql", "postgres"),
+            ("sqlserver/health-checks/t-sql/active-queries.sql", "sql-server"),
+            ("sql_server/health-checks/t-sql/active-queries.sql", "sql-server"),
+            ("SQL-Server/health-checks/t-sql/active-queries.sql", "sql-server"),
+            ("SQLServer/health-checks/t-sql/active-queries.sql", "sql-server"),
+            ("MSSQL/health-checks/t-sql/active-queries.sql", "sql-server"),
+            ("PostgreSQL/health-checks/sql/active-queries.sql", "postgres"),
+            ("postgresql/health-checks/sql/active-queries.sql", "postgres"),
+            ("Postgres/health-checks/sql/active-queries.sql", "postgres"),
         ]:
             with self.subTest(rel=rel):
                 self.assertIn(f"should be named {wanted}", self.message(rel))
 
     def test_other_spellings_of_a_topic_say_what_to_use(self):
         for rel, wanted in [
-            ("postgres/Health-Checks/active-queries.sql", "health-checks"),
-            ("postgres/health_checks/active-queries.sql", "health-checks"),
-            ("postgres/healthchecks/active-queries.sql", "health-checks"),
-            ("sql-server/alwayson/active-queries.sql", "always-on"),
-            ("sql-server/Always_On/active-queries.sql", "always-on"),
-            ("sql-server/Performance/active-queries.sql", "performance"),
+            ("postgres/Health-Checks/sql/active-queries.sql", "health-checks"),
+            ("postgres/health_checks/sql/active-queries.sql", "health-checks"),
+            ("postgres/healthchecks/sql/active-queries.sql", "health-checks"),
+            ("sql-server/alwayson/t-sql/active-queries.sql", "always-on"),
+            ("sql-server/Always_On/t-sql/active-queries.sql", "always-on"),
+            ("sql-server/Performance/t-sql/active-queries.sql", "performance"),
         ]:
             with self.subTest(rel=rel):
                 self.assertIn(f"should be named {wanted}", self.message(rel))
 
     def test_the_retired_monitoring_folder_points_to_health_checks(self):
-        self.assertIn("merged into health-checks", self.message("sql-server/monitoring/active-queries.sql"))
+        self.assertIn("merged into health-checks", self.message("sql-server/monitoring/t-sql/active-queries.sql"))
 
     def test_a_topic_from_the_other_platform_lists_what_is_available(self):
-        message = self.message("postgres/cdc/capture-jobs.sql")
+        message = self.message("postgres/cdc/sql/capture-jobs.sql")
         self.assertIn("health-checks", message)
         self.assertNotIn("always-on", message)
 
-    def test_a_language_folder_says_languages_do_not_get_folders(self):
-        for rel in ["sql-server/cdc/powershell/capture-latency.sql", "sql-server/cdc/t-sql/capture-latency.sql"]:
+    def test_other_spellings_of_a_language_say_what_to_use(self):
+        for rel, wanted in [
+            ("sql-server/cdc/tsql/capture-latency.sql", "t-sql"),
+            ("sql-server/cdc/TSQL/capture-latency.sql", "t-sql"),
+            ("sql-server/cdc/sql/capture-latency.sql", "t-sql"),
+            ("postgres/backup/psql/last-backup.sql", "sql"),
+            ("postgres/backup/p-sql/last-backup.sql", "sql"),
+            ("postgres/backup/t-sql/last-backup.sql", "sql"),
+            ("sql-server/cdc/PowerShell/capture-latency.sql", "powershell"),
+            ("postgres/backup/shell/last-backup.sql", "bash"),
+        ]:
             with self.subTest(rel=rel):
-                self.assertIn("Languages don't get their own folder", self.message(rel))
+                self.assertIn(f"should be named {wanted}", self.message(rel))
+
+    def test_a_script_directly_in_a_topic_is_told_its_language_folder(self):
+        self.assertIn("Put it in sql-server/cdc/t-sql/", self.message("sql-server/cdc/capture-latency.sql"))
+        self.assertIn("Put it in postgres/backup/sql/", self.message("postgres/backup/last-backup.sql"))
+
+    def test_the_extension_must_match_the_language_folder(self):
+        message = self.message("sql-server/cdc/powershell/capture-latency.sql")
+        self.assertIn("is a .sql file in the powershell folder", message)
+        self.assertIn("sql-server/cdc/t-sql/", message)
+
+    def test_a_language_with_no_folder_on_the_platform_is_explained(self):
+        rel = "sql-server/backup/last-backup.sh"
+        self.write(rel, "#!/usr/bin/env bash\n" + with_header(Language="Bash").replace("/*\n", "").replace("*/\n", "").replace("\n", "\n# ") + "\necho hi\n")
+        message = " ".join(i.message for i in self.check(rel).issues if i.code == "script-location")
+        self.assertIn("sql-server has no language folder for .sh files", message)
 
     def test_unrelated_folders_get_no_hint(self):
         self.assertNotIn("should be named", self.message("docs/active-queries.sql"))
-        self.assertNotIn("should be named", self.message("sql-server/unknown-area/active-queries.sql"))
+        self.assertNotIn("should be named", self.message("sql-server/unknown-area/t-sql/active-queries.sql"))
+
+
+class UnsupportedFiles(RepoCase):
+    def test_batch_files_and_other_types_are_refused_in_platform_folders(self):
+        for rel in ["sql-server/backup/cmd/run.cmd", "postgres/backup/bash/run.bat", "sql-server/backup/t-sql/notes.txt"]:
+            with self.subTest(rel=rel):
+                self.write(rel, "echo hi\n")
+                self.assertIn("unsupported-file", self.codes(rel, "error"))
+
+    def test_readme_files_are_allowed_in_platform_folders(self):
+        self.write("sql-server/backup/t-sql/README.md", "# T-SQL backup scripts\n")
+        self.assertEqual(self.codes("sql-server/backup/t-sql/README.md", "error"), [])
 
 
 class CaseConflicts(RepoCase):
@@ -208,7 +248,7 @@ class CaseConflicts(RepoCase):
         self.assertEqual(groups, [["Docs", "docs"]])
 
     def test_distinct_names_are_not_a_conflict(self):
-        self.assertEqual(check_scripts.case_conflict_groups(["sql-server/cdc/a.sql", "postgres/backup/a.sql", "README.md"]), [])
+        self.assertEqual(check_scripts.case_conflict_groups(["sql-server/cdc/t-sql/a.sql", "postgres/backup/sql/a.sql", "README.md"]), [])
 
     def test_a_checked_file_is_compared_with_tracked_files_that_were_not_changed(self):
         issues = check_scripts.case_conflict_issues(["docs/Guide.md"], ["docs/guide.md", "README.md"])
@@ -231,7 +271,7 @@ class CaseConflicts(RepoCase):
 
 
 class UnreadableAndForbiddenFiles(RepoCase):
-    path = "sql-server/health-checks/blocked-sessions.sql"
+    path = "sql-server/health-checks/t-sql/blocked-sessions.sql"
 
     def test_utf16_files_fail_with_a_clear_reason(self):
         self.write(self.path, with_header().encode("utf-16"))
@@ -259,10 +299,10 @@ class UnreadableAndForbiddenFiles(RepoCase):
     @unittest.skipIf(os.name == "nt", "symbolic links need extra rights on Windows")
     def test_symbolic_links_fail(self):
         self.write("target.txt", "hello")
-        link = os.path.join(self.root, "sql-server", "health-checks")
+        link = os.path.join(self.root, "sql-server", "health-checks", "t-sql")
         os.makedirs(link)
         os.symlink(os.path.join(self.root, "target.txt"), os.path.join(link, "link.sql"))
-        self.assertIn("symlink", self.codes("sql-server/health-checks/link.sql", "error"))
+        self.assertIn("symlink", self.codes("sql-server/health-checks/t-sql/link.sql", "error"))
 
     def test_forbidden_file_types_fail_anywhere(self):
         for rel in [
@@ -284,7 +324,7 @@ class UnreadableAndForbiddenFiles(RepoCase):
 class SecretsInFiles(RepoCase):
     def test_secrets_in_scripts_and_docs_fail_without_showing_the_value(self):
         cases = {
-            "sql-server/security/create-login.sql": with_header() + f"CREATE LOGIN app WITH {WORD} = '{FAKE_VALUE}';\n",
+            "sql-server/security/t-sql/create-login.sql": with_header() + f"CREATE LOGIN app WITH {WORD} = '{FAKE_VALUE}';\n",
             "docs/notes.md": f"Server=myserver;Database=mydb;{WORD}={FAKE_VALUE};\n",
             "tools/helper.py": PRIVATE_KEY + "\n",
         }
@@ -316,8 +356,8 @@ class SecretsInFiles(RepoCase):
 class CommandLine(RepoCase):
     def setUp(self):
         super().setUp()
-        self.write("sql-server/health-checks/blocked-sessions.sql", fixture_text("valid", "tsql-read-only.sql"))
-        self.write("sql-server/maintenance/update-statistics-preview.sql", fixture_text("valid", "tsql-makes-changes.sql"))
+        self.write("sql-server/health-checks/t-sql/blocked-sessions.sql", fixture_text("valid", "tsql-read-only.sql"))
+        self.write("sql-server/maintenance/t-sql/update-statistics-preview.sql", fixture_text("valid", "tsql-makes-changes.sql"))
 
     def test_exit_code_is_zero_when_only_reviews_are_flagged(self):
         code, output = run_cli(self.root)
@@ -325,26 +365,26 @@ class CommandLine(RepoCase):
         self.assertIn("1 files flagged", output)
 
     def test_exit_code_is_one_when_there_is_an_error(self):
-        self.write("sql-server/health-checks/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sql-server/health-checks/t-sql/no-header.sql", fixture_text("invalid", "missing-header.sql"))
         code, output = run_cli(self.root)
         self.assertEqual(code, 1)
         self.assertIn("no-header.sql:1:1: error [header-missing]", output)
 
     def test_json_output_lists_files_and_issues(self):
-        self.write("sql-server/health-checks/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sql-server/health-checks/t-sql/no-header.sql", fixture_text("invalid", "missing-header.sql"))
         code, output = run_cli(self.root, "--format", "json")
         data = json.loads(output)
         self.assertEqual(code, 1)
         self.assertTrue(data)
 
     def test_github_format_prints_annotations(self):
-        self.write("sql-server/health-checks/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sql-server/health-checks/t-sql/no-header.sql", fixture_text("invalid", "missing-header.sql"))
         code, output = run_cli(self.root, "--format", "github")
-        self.assertIn("::error file=sql-server/health-checks/no-header.sql", output)
+        self.assertIn("::error file=sql-server/health-checks/t-sql/no-header.sql", output)
 
     def test_checking_named_paths_only_checks_those_paths(self):
-        self.write("sql-server/health-checks/no-header.sql", fixture_text("invalid", "missing-header.sql"))
-        code, _ = run_cli(self.root, os.path.join(self.root, "sql-server", "health-checks", "blocked-sessions.sql"))
+        self.write("sql-server/health-checks/t-sql/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        code, _ = run_cli(self.root, os.path.join(self.root, "sql-server", "health-checks", "t-sql", "blocked-sessions.sql"))
         self.assertEqual(code, 0)
 
     def test_a_missing_path_is_an_error(self):
@@ -364,10 +404,10 @@ class CommandLine(RepoCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         self.git("checkout", "-q", "-b", "feature")
-        self.write("sql-server/health-checks/no-header.sql", fixture_text("invalid", "missing-header.sql"))
+        self.write("sql-server/health-checks/t-sql/no-header.sql", fixture_text("invalid", "missing-header.sql"))
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "add a bad script")
-        self.assertEqual(check_scripts.discover(self.root, [], "main"), ["sql-server/health-checks/no-header.sql"])
+        self.assertEqual(check_scripts.discover(self.root, [], "main"), ["sql-server/health-checks/t-sql/no-header.sql"])
         code, output = run_cli(self.root, "--changed-since", "main")
         self.assertEqual(code, 1)
         self.assertIn("Checked 1 files", output)
