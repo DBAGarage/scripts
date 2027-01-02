@@ -12,7 +12,7 @@ Copy a [template](../templates/), replace each value in angle brackets and delet
 | Author | Your name, or the name you want credited. |
 | Contact | An email address, a GitHub noreply address, or a GitHub handle such as @yourname. It becomes public (see below). |
 | Description | One or two sentences on what the script does. |
-| Language | T-SQL, PostgreSQL SQL, PL/pgSQL, PowerShell, Bash or Python. |
+| Language | T-SQL, PostgreSQL SQL, PL/pgSQL, PowerShell or Bash. It has to match the language folder the script is in. |
 | Supported versions | The versions it should work on, with the platform name, for example SQL Server 2016 and later. |
 | Tested on | Only the versions you ran it on, named the same way, for example SQL Server 2022. If you ran none, write Not tested and the reason. |
 | Safety label | Exactly Read-only or Makes changes. The [script safety rules](script-safety-rules.md) explain how to choose. |
@@ -48,7 +48,7 @@ If you are unsure, list the closest value and explain in Risks. The checker fail
 
 ## Comment style for each language
 
-The header must be the first comment in the file. In SQL and PowerShell use a block comment (PowerShell allows a `#Requires` line before it). In Bash and Python use `#` lines at the top, after the shebang line. A value can continue on an indented next line.
+The header must be the first comment in the file. In SQL and PowerShell use a block comment (PowerShell allows a `#Requires` line before it). In Bash use `#` lines at the top, after the shebang line. A value can continue on an indented next line.
 
 ```sql
 /*

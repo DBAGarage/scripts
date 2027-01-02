@@ -4,7 +4,7 @@ This page covers what the project accepts, how issues and pull requests are hand
 
 ## What is in scope
 
-A script fits when it is for SQL Server or PostgreSQL, belongs in a topic folder (see the [file naming and layout guide](file-naming-and-layout.md)), does a clear job its header can describe, and can be reviewed and tested by someone else. Scripts can be T-SQL, PostgreSQL SQL and PL/pgSQL, or PowerShell. Bash and Python are accepted when the job needs them, such as a wrapper around a command line tool. Other languages aren't supported because the checks can't read them.
+A script fits when it is for SQL Server or PostgreSQL, belongs in a topic and language folder (see the [file naming and layout guide](file-naming-and-layout.md)), does a clear job its header can describe, and can be reviewed and tested by someone else. SQL Server scripts can be T-SQL or PowerShell. PostgreSQL scripts can be SQL and PL/pgSQL, Bash or PowerShell. Another language needs a new language folder, so a maintainer decides that on an issue before anyone writes the script. Windows batch files aren't accepted, because PowerShell covers the same jobs and the checks can read it.
 
 A maintainer will say early if a script is a poor fit. These usually are:
 

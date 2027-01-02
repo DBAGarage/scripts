@@ -27,7 +27,7 @@ git switch -c add-blocking-sessions
 
 ## Step 4, pick the folder
 
-A script goes in a platform folder (`sql-server` or `postgres`) and then one topic folder. The topic decides where the script appears on the website, so pick the one it is mostly about.
+A script goes in a platform folder (`sql-server` or `postgres`), then one topic folder, then the folder for its language. The topic decides where the script appears on the website, so pick the one it is mostly about.
 
 | Folder | What belongs there |
 |---|---|
@@ -43,17 +43,25 @@ A script goes in a platform folder (`sql-server` or `postgres`) and then one top
 
 The always-on and cdc folders exist only for SQL Server. If a script is about one feature, use that feature's folder. If two folders fit, pick the one a DBA would open first, since the website searches names and summaries too.
 
-Put the script directly in the topic folder. Don't add subfolders or a language folder, because the header and file extension give the language and the website shows it as a tag. Name the file with lowercase words joined by hyphens, like `blocking-sessions.sql` (see the [file naming and layout guide](file-naming-and-layout.md)).
+Inside the topic, use the folder for your script's language. Create it if it isn't there yet.
+
+| Platform | Language folders |
+|---|---|
+| sql-server | t-sql for .sql files, powershell for .ps1 files |
+| postgres | sql for .sql files, bash for .sh files, powershell for .ps1 files |
+
+The checker makes sure the folder, the file extension and the Language line in your header agree, and the website shows the topic and the language as tags. Name the file with lowercase words joined by hyphens, like `blocking-sessions.sql` (see the [file naming and layout guide](file-naming-and-layout.md)).
 
 ## Step 5, start from a template
 
 Copy the template for your language (T-SQL, PostgreSQL or PowerShell) from `templates` into the right folder under its final name.
 
 ```bash
-cp templates/tsql-script.sql sql-server/troubleshooting/blocking-sessions.sql
+mkdir -p sql-server/troubleshooting/t-sql
+cp templates/tsql-script.sql sql-server/troubleshooting/t-sql/blocking-sessions.sql
 ```
 
-Bash and Python scripts are accepted when a task needs them, with the same header fields in `#` comment lines.
+PostgreSQL scripts can also be Bash, with the same header fields in `#` comment lines. Another language, such as Python, needs a new language folder first, so open an issue before you write it.
 
 ## Step 6, fill in the header
 

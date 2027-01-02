@@ -4,22 +4,32 @@ The checker enforces the folder and file rules on this page. A script that break
 
 ## Where scripts go
 
-Scripts live two folders deep, in the platform folder and then the topic folder.
+Scripts live three folders deep, in the platform folder, then the topic folder, then the language folder.
 
 ```text
-sql-server/<topic>/<script-name>.<extension>
-postgres/<topic>/<script-name>.<extension>
+sql-server/<topic>/<language>/<script-name>.<extension>
+postgres/<topic>/<language>/<script-name>.<extension>
 ```
 
-The platform is `sql-server` or `postgres`. The topic is a feature or a job. The [how-to guide](how-to-contribute.md#step-4-pick-the-folder) lists the topics and helps you choose when two fit, and `tools/layout.py` defines them, so a new topic starts there. Put scripts directly in the topic folder, with no deeper folders.
+The platform is `sql-server` or `postgres`. The topic is a feature or a job. The [how-to guide](how-to-contribute.md#step-4-pick-the-folder) lists the topics and helps you choose when two fit, and `tools/layout.py` defines them, so a new topic starts there.
 
-There are no folders for languages. The header names the language and the extension shows it, and a folder per language would split one topic across several places.
+The language folder holds every script in that language for the topic. Put scripts directly in it, with no deeper folders.
 
-A script belongs to one platform. If an idea works on both, write one script for each with the same file name. The catalog adds the platform to the id when a name is used on both.
+| Platform | Language folder | Extension | Language line in the header |
+|---|---|---|---|
+| sql-server | t-sql | .sql | T-SQL |
+| sql-server | powershell | .ps1 | PowerShell |
+| postgres | sql | .sql | PostgreSQL SQL or PL/pgSQL |
+| postgres | bash | .sh | Bash |
+| postgres | powershell | .ps1 | PowerShell |
+
+The checker makes the folder, the extension and the header agree, so a .ps1 file in a t-sql folder fails with a message that names the right folder. A language folder is created with the first script in it. Files other than scripts and README.md files, including Windows batch files, are refused in the platform folders, because PowerShell covers the same jobs and the checks can read it. A new language, such as Python, starts with an issue and a small change to `tools/layout.py`.
+
+A script belongs to one platform. If an idea works on both, write one script for each with the same file name. The catalog adds the platform to the id when a name is used on both platforms, and the language when a name is used in two languages on one platform.
 
 ## Folder names
 
-Folder names are lowercase with hyphens between words, for example `sql-server`, `postgres`, `health-checks` and `always-on`. Don't use `sqlserver`, `SQLServer`, `sql_server` or `PostgreSQL`. The checker tells you the right spelling if you try another one. The folder is `postgres` rather than `postgresql` because that is the short name people type, as in `psql`.
+Folder names are lowercase with hyphens between words, for example `sql-server`, `postgres`, `health-checks` and `always-on`. Don't use `sqlserver`, `SQLServer`, `sql_server` or `PostgreSQL`, and for languages don't use `tsql`, `TSQL`, `psql` or `PowerShell`. The checker tells you the right spelling if you try another one. The folder is `postgres` rather than `postgresql` because that is the short name people type, as in `psql`.
 
 Lowercase matters because Linux is case sensitive and Windows and macOS aren't. `SQL-Server` and `sql-server` are two folders on the build server and one on your laptop, so a script that looks fine locally can land in the wrong place. The website also links to these paths, and one spelling gives one link.
 
@@ -37,7 +47,7 @@ Use lowercase words joined with hyphens, with no spaces, capitals or underscores
 
 A hyphen is safe in a file name because the name is never used inside the database. Underscores belong inside scripts, as the next section explains.
 
-The extension is lowercase and matches the language: `.sql` for T-SQL and PostgreSQL, `.ps1` for PowerShell, `.sh` for Bash and `.py` for Python.
+The extension is lowercase and matches the language folder, as the table under [Where scripts go](#where-scripts-go) shows.
 
 ## Names inside your scripts
 
@@ -76,4 +86,4 @@ The checker can't judge names inside a script, so reviewers look for them using 
 | tests | Unit tests for the tools, with fixtures in tests/fixtures. Fixtures aren't part of the catalog. |
 | .github | Issue forms, the pull request template, the workflows, CODEOWNERS and the list of designated reviewers. |
 
-Keep scripts out of these folders. The checker rejects a script file that isn't in a platform and topic folder, apart from the templates, tests and tools.
+Keep scripts out of these folders. The checker rejects a script file that isn't in a platform, topic and language folder, apart from the templates, tests and tools.

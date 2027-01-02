@@ -14,9 +14,9 @@ import risk_scan
 import script_header
 
 TEMPLATES = {
-    "templates/tsql-script.sql": "sql-server/health-checks/my-script.sql",
-    "templates/postgresql-script.sql": "postgres/health-checks/my-script.sql",
-    "templates/powershell-script.ps1": "sql-server/health-checks/my-script.ps1",
+    "templates/tsql-script.sql": "sql-server/health-checks/t-sql/my-script.sql",
+    "templates/postgresql-script.sql": "postgres/health-checks/sql/my-script.sql",
+    "templates/powershell-script.ps1": "sql-server/health-checks/powershell/my-script.ps1",
 }
 
 FILLED_IN = {
@@ -118,9 +118,9 @@ class Gitignore(unittest.TestCase):
 
     def test_scripts_and_docs_are_not_ignored(self):
         for path in [
-            "sql-server/health-checks/blocked-sessions.sql",
-            "postgres/maintenance/vacuum-one-table.sql",
-            "sql-server/backup/last-backup.ps1",
+            "sql-server/health-checks/t-sql/blocked-sessions.sql",
+            "postgres/maintenance/sql/vacuum-one-table.sql",
+            "sql-server/backup/powershell/last-backup.ps1",
             "templates/tsql-script.sql",
             "docs/how-to-contribute.md",
             "tools/check_scripts.py",
@@ -220,8 +220,16 @@ class ConsistentPolicies(unittest.TestCase):
                 self.assertEqual(on_disk, sorted(info["topics"]), "the folders and tools/layout.py have to agree")
                 self.assertIn(platform + "/", readme)
                 platform_readme = read(f"{platform}/README.md")
+                for language in info["languages"]:
+                    extension = layout.LANGUAGES[language][1]
+                    self.assertIn(f"{language} for {extension} files", platform_readme)
+                    self.assertIn(f"{language} for {extension} files", doc)
+                    self.assertIn(f"{language} ({extension} files)", readme)
                 for topic in info["topics"]:
-                    self.assertIn(layout.TOPICS[topic][1], read(f"{platform}/{topic}/README.md"))
+                    topic_readme = read(f"{platform}/{topic}/README.md")
+                    self.assertIn(layout.TOPICS[topic][1], topic_readme)
+                    for language in info["languages"]:
+                        self.assertIn(f"| {language} |", topic_readme)
                     self.assertIn(f"({topic}/)", platform_readme)
                     self.assertIn(topic + "/", readme)
 

@@ -19,7 +19,8 @@ The exit code is 1 when something must be fixed and 0 otherwise. Files flagged f
 It fails the pull request for any of these, and names the file, line and problem each time.
 
 - A script has no header, or a header field is missing, empty, a placeholder or invalid ([script header reference](script-header.md)).
-- A script is in the wrong folder or its name breaks the [naming convention](file-naming-and-layout.md).
+- A script is in the wrong folder, its extension doesn't match its language folder, or its name breaks the [naming convention](file-naming-and-layout.md).
+- A file in a platform folder isn't a script or a README, such as a Windows batch file.
 - Two paths differ only by capital letters, such as docs/Guide.md and docs/guide.md, which can't both exist in a clone on Windows or macOS.
 - A Read-only script contains something that changes state, or a Makes changes script changes something its Changes made field doesn't list.
 - The license of adapted code is missing or can't be used here.
@@ -42,7 +43,7 @@ What the scan can see depends on the language.
 | T-SQL | Reads keywords from code, ignoring comments, strings and quoted names. Handles mixed case and multi-line statements, and treats temporary tables and table variables as scratch space. Notes SQLCMD and similar client commands. | Code built at run time, procedures stored elsewhere, and other files. |
 | PostgreSQL SQL and PL/pgSQL | Same as T-SQL, and reads dollar-quoted function and DO bodies. Notes psql commands such as \copy, \i and \gexec. | Same as T-SQL, plus statements that another session or a called function would run. |
 | PowerShell | Matches commands and SQL text by pattern, without parsing. | Code built at run time, aliases, splatting, and other modules. |
-| Bash and Python | Matches commands and SQL text by pattern, without parsing. | Code built at run time, and other files or packages. |
+| Bash | Matches commands and SQL text by pattern, without parsing. | Code built at run time, and other files or programs. |
 
 A statement inside a string, such as `'DELETE FROM t'`, is reported as possible dynamic SQL. Text that only mentions a word, like 'Update complete', is ignored.
 

@@ -29,7 +29,7 @@ See docs/how-to-contribute.md.
 
 ### Language
 
-<!-- T-SQL, PostgreSQL SQL, PL/pgSQL, PowerShell, Bash or Python. -->
+<!-- T-SQL, PostgreSQL SQL, PL/pgSQL, PowerShell or Bash. It matches the language folder. -->
 
 ### Supported versions
 

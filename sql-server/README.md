@@ -14,4 +14,6 @@ Scripts for SQL Server DBAs, grouped by topic. Each header says whether the scri
 | [security](security/) | Logins, roles, permissions, auditing and encryption checks. |
 | [troubleshooting](troubleshooting/) | Scripts to run when something is already wrong, such as blocking, long running sessions, failed jobs and errors. |
 
+Inside each topic, scripts go in a folder for their language, which is t-sql for .sql files and powershell for .ps1 files. For example, sql-server/always-on/t-sql/ holds the T-SQL scripts for Always On. The checker makes sure the folder, the file extension and the Language line in the header agree.
+
 To add a script, read the [how-to guide](../docs/how-to-contribute.md).
