@@ -1,41 +1,41 @@
 # Security policy
 
-DBA Garage shares scripts that people run on real servers, so a security problem here can reach further than the repository itself. Please tell us about problems privately first, so that they can be fixed before they are widely known.
+Please report security problems privately, because people run these scripts on real servers and a fix should come before the details are widely known.
 
-## How to report a problem
+## How to report
 
-Use GitHub's private vulnerability reporting. Open the [report form](https://github.com/DBAGarage/scripts/security/advisories/new), describe what you found, and submit it. Only the maintainers can see the report, and you can talk it through with them there.
+Use GitHub's private vulnerability reporting. Open the [report form](https://github.com/DBAGarage/scripts/security/advisories/new) (the repository's Security tab, then "Report a vulnerability"), describe the problem and submit it. Only people with admin access to the repository can see it. The maintainers, amyabelsql and jakeabel, respond.
 
-If you can't use that form, for example because you don't have a GitHub account, open a normal issue that says you need a private way to report a security problem, and leave out every detail of the problem itself. A maintainer will arrange something else with you.
+If you can't use the form, for example because you don't have a GitHub account, open an issue that says you need a private way to report a security problem, with no details. A maintainer will arrange another way.
 
-Please don't open a public issue or pull request, or post in a discussion, with the details of a vulnerability.
+Never post vulnerability details in a public issue, pull request or discussion.
 
 ## What to report
 
-Please report anything that could harm someone who runs a script or who uses the repository, such as these.
+Report anything that could harm someone who runs a script or uses the repository, such as:
 
-- A script that can be made to run something its author didn't intend, for example through dynamic SQL built from input without proper quoting.
-- A script that exposes sensitive information that its header doesn't warn about, or that sends data somewhere it shouldn't.
-- A script that does something destructive that its safety label and header don't say.
-- A weakness in the workflows, the checker or the review process that could let unreviewed or harmful code into the main branch, or that could expose a secret.
-- A secret, credential or private detail that has been committed to the repository, its issues or its pull requests. Report it privately, and don't include the value.
+- A script that can be made to run unintended code, for example dynamic SQL built from input without proper quoting.
+- A script that exposes sensitive information its header doesn't warn about, or sends data somewhere it shouldn't.
+- A destructive action that the safety label and header don't state.
+- A weakness in the workflows, checker or review process that could let harmful code reach the main branch or expose a secret.
+- A secret or private detail committed to the repository, an issue or a pull request. Leave out the value.
 
-A script that simply has a bug, or that doesn't work on some version, isn't a security problem. Please report those with the "Report a problem" form.
+A bug, or a script that fails on some version, isn't a security problem. Use the "Report a problem" form for those.
 
 ## What to include
 
-Tell us which file or workflow is affected, what you did, what happened, and what you think the impact is. If you can, say which platform and version you used. Please don't include real credentials, real data or anyone's private information. If the report is about a leaked secret, describe where it is without pasting it.
+Say which file or workflow is affected, what you did, what happened and the impact you see, plus the platform and version if you can. Leave out real credentials and data. For a leaked secret, say where it is without pasting it.
 
 ## What to expect
 
-The maintainers are volunteers and can't promise how fast they'll answer, but they'll read every report. They will confirm whether they agree it's a problem, fix it or remove the affected script, and credit you in the fix if you'd like that. Please give them a reasonable time to fix a problem before you talk about it publicly, and tell them if you plan to.
+The maintainers are volunteers and can't promise a response time, but they read every report. They will confirm whether it is a problem, fix it or remove the affected script, and credit you if you want. Please allow reasonable time for a fix before you discuss it publicly, and tell them if you plan to.
 
-If a secret was exposed, rotate or revoke it straight away without waiting for a reply. The [guide to protecting secrets](docs/protecting-secrets.md) explains why that has to come first.
+If a secret was exposed, rotate or revoke it straight away without waiting for a reply. See [protecting secrets](docs/protecting-secrets.md).
 
 ## Supported versions
 
-Only the current contents of the main branch are maintained. A fix goes into the main branch, and there are no older releases to patch.
+Only the current main branch is maintained, and there are no older releases to patch.
 
 ## Running scripts safely
 
-Nothing here replaces reading a script before you run it. Read the header, check the permissions it asks for, and run it on a test server first. The [script safety rules](docs/script-safety-rules.md) describe what every script is expected to do.
+Read a script and try it on a test server before you use it on a real one. The [script safety rules](docs/script-safety-rules.md) say what every script should do.

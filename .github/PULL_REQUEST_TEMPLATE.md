@@ -1,16 +1,16 @@
 <!--
-Thanks for contributing. Fill in what applies and delete what doesn't. Comments like this one don't show up in the pull request.
-A documentation-only change can skip the script details and the testing sections.
-The full guides are in the docs folder, starting with docs/how-to-contribute.md.
+Delete what doesn't apply. Comments don't appear in the pull request.
+A documentation-only change can skip "Script details" and "Testing".
+See docs/how-to-contribute.md.
 -->
 
 ## Related issue
 
-<!-- For example "Closes #12" or "Relates to #12". Write None if there isn't one. -->
+<!-- "Closes #12", "Relates to #12" or None. -->
 
 ## What this changes and why
 
-<!-- One or two sentences. What does it do, and what prompted it? -->
+<!-- One or two sentences. -->
 
 ## Type of change
 
@@ -21,11 +21,11 @@ The full guides are in the docs folder, starting with docs/how-to-contribute.md.
 
 ## Script details
 
-<!-- Skip this whole section for a documentation-only change. These answers should match the script header. -->
+<!-- Match the script header. -->
 
 ### Files and platform
 
-<!-- Each script path, and whether it is for SQL Server, PostgreSQL, or one of each. -->
+<!-- Script paths, and SQL Server, PostgreSQL or both. -->
 
 ### Language
 
@@ -33,59 +33,59 @@ The full guides are in the docs folder, starting with docs/how-to-contribute.md.
 
 ### Supported versions
 
-<!-- For example SQL Server 2016 and later, or PostgreSQL 12 and later. -->
+<!-- For example SQL Server 2016 and later. -->
 
 ### Safety label
 
-<!-- Write Read-only or Makes changes. See docs/script-safety-rules.md if you aren't sure. -->
+<!-- Read-only or Makes changes. See docs/script-safety-rules.md. -->
 
 ### What it changes
 
-<!-- Write None for a read-only script. Otherwise list each kind of change it can make, such as delete, update, insert, drop, truncate, alter, permissions, configuration, dynamic SQL or other. Say how it previews the change and what can't be undone. -->
+<!-- None if read-only. Otherwise list each kind: delete, update, insert, drop, truncate, alter, permissions, configuration, dynamic SQL or other. Say how it previews the change and what can't be undone. -->
 
 ### Required permissions
 
-<!-- The smallest set that works, for example VIEW SERVER STATE or the pg_monitor role. -->
+<!-- The smallest set that works, for example VIEW SERVER STATE or pg_monitor. -->
 
 ### Dependencies
 
-<!-- None, or the PowerShell modules, SQL Server features, PostgreSQL extensions and tools it needs. -->
+<!-- None, or the modules, features, extensions and tools it needs. -->
 
 ### Known risks
 
-<!-- Load, blocking, sensitive output, and anything that can't be undone. Write Low, and why, if there is little. -->
+<!-- Load, blocking, sensitive output and anything irreversible. Write Low, and why, if minimal. -->
 
 ## Testing
 
-<!-- Skip this section for a documentation-only change. Don't claim a test that you didn't run. docs/review-checklist.md shows how to set up a throwaway instance. -->
+<!-- Don't claim a test you didn't run. See docs/review-checklist.md for a throwaway instance. -->
 
 ### Versions tested
 
-<!-- The platform and exact version of each one, for example SQL Server 2022 or PostgreSQL 16. -->
+<!-- Platform and exact version, for example SQL Server 2022 or PostgreSQL 16. -->
 
 ### Setup
 
-<!-- Operating system or container image, edition, any extensions or modules, and the permissions of the login you used. -->
+<!-- Operating system or container image, edition, extensions or modules, and the login's permissions. -->
 
 ### Expected and actual results
 
-<!-- What you expected, and what happened. For a script that makes changes, include what the preview showed and what you checked afterwards. -->
+<!-- What you expected and what happened. For a script that makes changes, include the preview and your check afterward. -->
 
 ### Not tested
 
-<!-- Versions or platforms you couldn't test, and why. Write None if you tested everything the header says. -->
+<!-- Versions or platforms you couldn't test, and why, or None. -->
 
 ## Checklist
 
-- [ ] The script is in the right platform and topic folder, and its name follows docs/file-naming-and-layout.md.
-- [ ] The header is complete, and it matches this form.
+- [ ] The folder and file name follow docs/file-naming-and-layout.md.
+- [ ] The header is complete and matches this form.
 - [ ] I ran `python3 tools/check_scripts.py` and it passes.
-- [ ] I removed credentials, private data, real server names and exported data, from the script and from this pull request.
-- [ ] I updated the documentation that this change affects, or nothing needed updating.
-- [ ] I understand that a script that changes things, or that the checker flags, needs an approving review from a designated reviewer on the latest commit, and that a label or a box on this form doesn't replace it.
+- [ ] I removed credentials, private data, real server names and exported data from the script and this pull request.
+- [ ] I updated the affected documentation, or none needed updating.
+- [ ] I understand that a script that changes things, or that the checker flags, needs an approving review from a designated reviewer on the latest commit, which a label or box on this form doesn't replace.
 
 ## Rights to share this work
 
 - [ ] I wrote this, or I have the right to submit it under the MIT license.
-- [ ] It doesn't contain my employer's or a client's confidential or proprietary material.
-- [ ] Anything adapted from elsewhere is credited in the header, with its source and license. I didn't use code under a license such as the GPL, or with terms like "no redistribution".
+- [ ] It contains no confidential or proprietary material from my employer or a client.
+- [ ] Anything adapted from elsewhere is credited in the header with its source and license, and isn't under the GPL or terms such as "no redistribution".
