@@ -2,17 +2,17 @@
 # for a review from a code owner before these change, so a pull request cannot quietly weaken
 # the checks that protect the repository. See docs/repository-settings.md.
 #
-# Only people with write access can be code owners. Either person listed on a line can give the
-# review, which is what lets the two maintainers review each other's work, because nobody can
-# approve their own pull request. Keep this file and .github/designated-reviewers.txt in step.
+# Only people with write access can be code owners. Anyone listed on a line can give the review,
+# which is what lets the maintainers review each other's work, because nobody can approve their
+# own pull request. Keep this file and .github/designated-reviewers.txt in step.
 
-/.github/                 @amyabelsql @jakeabel
-/tools/                   @amyabelsql @jakeabel
-/tests/                   @amyabelsql @jakeabel
-/Makefile                 @amyabelsql @jakeabel
-/.pre-commit-config.yaml  @amyabelsql @jakeabel
-/.gitleaks.toml           @amyabelsql @jakeabel
-/.gitignore               @amyabelsql @jakeabel
-/LICENSE                  @amyabelsql @jakeabel
-/SECURITY.md              @amyabelsql @jakeabel
-/CODE_OF_CONDUCT.md       @amyabelsql @jakeabel
+/.github/                 @amyabelsql @jakeabel @Jordan-A-Boich
+/tools/                   @amyabelsql @jakeabel @Jordan-A-Boich
+/tests/                   @amyabelsql @jakeabel @Jordan-A-Boich
+/Makefile                 @amyabelsql @jakeabel @Jordan-A-Boich
+/.pre-commit-config.yaml  @amyabelsql @jakeabel @Jordan-A-Boich
+/.gitleaks.toml           @amyabelsql @jakeabel @Jordan-A-Boich
+/.gitignore               @amyabelsql @jakeabel @Jordan-A-Boich
+/LICENSE                  @amyabelsql @jakeabel @Jordan-A-Boich
+/SECURITY.md              @amyabelsql @jakeabel @Jordan-A-Boich
+/CODE_OF_CONDUCT.md       @amyabelsql @jakeabel @Jordan-A-Boich

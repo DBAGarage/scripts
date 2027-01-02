@@ -75,7 +75,7 @@ The designated reviewers are the usernames in .github/designated-reviewers.txt. 
 
 - The list holds individual usernames. Teams aren't supported because the check's read-only token can't list team members.
 - Everyone listed should have write access, so their review also counts for branch protection.
-- The designated reviewers are amyabelsql and jakeabel. Each can approve the other's risky changes, but nobody can approve their own pull request. If only one of them is available, a flagged change can't be approved, and the only way forward is the administrator bypass in the branch ruleset. Explain its use in the pull request.
+- The designated reviewers are amyabelsql, jakeabel and Jordan-A-Boich. Any of them can approve another's risky changes, but nobody can approve their own pull request. If only the author is available, a flagged change can't be approved, and the only way forward is the administrator bypass in the branch ruleset. Explain its use in the pull request.
 
 The [repository settings guide](repository-settings.md) describes the ruleset.
 

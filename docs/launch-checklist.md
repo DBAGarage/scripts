@@ -24,7 +24,7 @@ This page records what was done to get the repository ready for contributors, wh
 ## Decisions from the owner
 
 - [x] Launch scope. Launch with the 12 scripts already drafted on the website, each reviewed first. Deferred for now are any scripts beyond those 12, and any script that makes changes until a second reviewer has read it. Each script has an issue, #37 to #48.
-- [x] Second maintainer and reviewer. jakeabel.
+- [x] Second maintainer and reviewer. jakeabel. Jordan-A-Boich was added as a third code owner and reviewer later.
 - [x] Security and conduct reports. Private vulnerability reporting only, answered by amyabelsql and jakeabel. No email address is published.
 - [x] Security alerts. amyabelsql watches them and jakeabel is the backup.
 - [x] License. MIT, with DBAGarage as the copyright holder. The owner confirmed that the website scripts are original work.
