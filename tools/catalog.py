@@ -13,6 +13,7 @@ skipped with a warning on stderr. Contact details are never listed.
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import os
 import posixpath
@@ -56,7 +57,9 @@ def unique_ids(entries):
     encouraged because it helps people find the matching scripts. The website needs one id per
     script, so a shared name gets the platform as a prefix when it is used on both platforms,
     and the language folder as a suffix when it is used in two languages on one platform. If
-    that still isn't enough, the id is the whole path.
+    that still isn't enough, the id is the whole path, and any other script whose id then
+    matches one of those gets its whole path too. If two paths still give the same id, a number
+    is added to the end of the later ones.
     """
     def folders(entry):
         return entry["file"].split("/")
@@ -77,12 +80,26 @@ def unique_ids(entries):
         if len({folders(o)[2] for o in same if folders(o)[0] == platform}) > 1:
             new_id = f"{new_id}-{language}"
         renamed.append(dict(entry, id=new_id))
-    counts = {}
+
+    def path_id(entry):
+        return posixpath.splitext(entry["file"])[0].replace("/", "-")
+
+    while True:
+        counts = collections.Counter(e["id"] for e in renamed)
+        if all(e["id"] == path_id(e) for e in renamed if counts[e["id"]] > 1):
+            break
+        renamed = [dict(e, id=path_id(e)) if counts[e["id"]] > 1 else e for e in renamed]
+    taken, seen, result = set(counts), set(), []
     for entry in renamed:
-        counts[entry["id"]] = counts.get(entry["id"], 0) + 1
-    return [
-        dict(e, id=posixpath.splitext(e["file"])[0].replace("/", "-")) if counts[e["id"]] > 1 else e for e in renamed
-    ]
+        if entry["id"] in seen:
+            n = 2
+            while f"{entry['id']}-{n}" in taken:
+                n += 1
+            entry = dict(entry, id=f"{entry['id']}-{n}")
+            taken.add(entry["id"])
+        seen.add(entry["id"])
+        result.append(entry)
+    return result
 
 
 def tags(entry):

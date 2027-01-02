@@ -59,6 +59,42 @@ class Catalog(RepoCase):
         ids = [e["id"] for e in catalog.unique_ids(entries)]
         self.assertEqual(ids, ["sql-server-backup-t-sql-x", "sql-server-maintenance-t-sql-x"])
 
+    def test_a_path_fallback_that_matches_another_id_is_made_unique(self):
+        entries = [
+            {"id": "x", "file": "sql-server/backup/t-sql/x.sql"},
+            {"id": "x", "file": "sql-server/maintenance/t-sql/x.sql"},
+            {"id": "sql-server-backup-t-sql-x", "file": "sql-server/performance/t-sql/sql-server-backup-t-sql-x.sql"},
+        ]
+        ids = [e["id"] for e in catalog.unique_ids(entries)]
+        self.assertEqual(
+            ids,
+            [
+                "sql-server-backup-t-sql-x",
+                "sql-server-maintenance-t-sql-x",
+                "sql-server-performance-t-sql-sql-server-backup-t-sql-x",
+            ],
+        )
+
+    def test_every_id_is_unique_even_when_two_paths_give_the_same_id(self):
+        entries = [
+            {"id": "x", "file": "sql-server/backup/t-sql/x.sql"},
+            {"id": "x", "file": "sql-server/backup/t-sql/x.ps1"},
+            {"id": "x-2", "file": "sql-server/backup/powershell/x-2.ps1"},
+            {"id": "sql-server-backup-t-sql-x-2", "file": "postgres/backup/sql/sql-server-backup-t-sql-x-2.sql"},
+            {"id": "x", "file": "postgres/backup/sql/x.sql"},
+        ]
+        ids = [e["id"] for e in catalog.unique_ids(entries)]
+        self.assertEqual(
+            ids,
+            [
+                "sql-server-backup-t-sql-x",
+                "sql-server-backup-t-sql-x-3",
+                "x-2",
+                "sql-server-backup-t-sql-x-2",
+                "postgres-x",
+            ],
+        )
+
     def test_contact_details_are_never_listed(self):
         entries, _ = catalog.build_catalog(self.root)
         text = json.dumps(entries) + catalog.markdown(entries) + json.dumps([catalog.site_entry(e) for e in entries])
