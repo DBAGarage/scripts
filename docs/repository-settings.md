@@ -54,11 +54,11 @@ The "Protect main" ruleset applies to the default branch.
 
 GitHub adds a rule parameter that asks for an extra approval on pull requests Copilot opens without a person attached. It doesn't affect pull requests from people.
 
-### Two maintainers
+### Maintainers
 
-Nobody can approve their own pull request. The two maintainers, amyabelsql and jakeabel, are listed in both .github/CODEOWNERS and .github/designated-reviewers.txt, so each can review the other's work. A pull request from either one waits for the other, or for an administrator bypass, which should be kept for emergencies. If a third maintainer joins, add them to both files in the same pull request.
+Nobody can approve their own pull request. The maintainers, amyabelsql, jakeabel and Jordan-A-Boich, are listed in both .github/CODEOWNERS and .github/designated-reviewers.txt, so any of them can review another's work. A pull request from one of them waits for one of the others, or for an administrator bypass, which should be kept for emergencies. When a maintainer joins or leaves, change both files in the same pull request.
 
-jakeabel has write access only because the organization's default repository permission is admin. If that default is ever lowered, give jakeabel write access on this repository directly first, or the code owner rule will have nobody to satisfy it. Approvals from people with read access don't count.
+jakeabel and Jordan-A-Boich have write access only because the organization's default repository permission is admin. If that default is ever lowered, give them write access on this repository directly first, or the code owner rule may have nobody to satisfy it. Approvals from people with read access don't count.
 
 ### Limits
 
