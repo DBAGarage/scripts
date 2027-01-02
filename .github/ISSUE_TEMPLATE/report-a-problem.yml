@@ -6,11 +6,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for telling us. Please remove credentials, real server names, private data and anything else you wouldn't post in public from the output you paste. Security problems should go through the private report form linked on the issue chooser page, not here.
+        Remove credentials, real server names and private data from any output you paste. Report security problems through the private form on the issue chooser page, not here.
   - type: dropdown
     id: kind
     attributes:
-      label: What kind of problem is it?
+      label: Kind of problem
       options:
         - A script gives wrong results or an error
         - A script does something its label or header doesn't say
@@ -23,7 +23,7 @@ body:
     id: area
     attributes:
       label: Script or affected area
-      description: The path of the script, for example sql-server/troubleshooting/blocking-sessions.sql, or the name of the page.
+      description: Script path, for example sql-server/troubleshooting/blocking-sessions.sql, or the page name.
     validations:
       required: true
   - type: dropdown
@@ -40,14 +40,14 @@ body:
     id: version
     attributes:
       label: Database version
-      description: The full version you ran it on, for example SQL Server 2019 CU18 or PostgreSQL 15.4. Write "not applicable" for a documentation problem.
+      description: The full version, for example SQL Server 2019 CU18 or PostgreSQL 15.4. Write "not applicable" for a documentation problem.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: What did you run, and how? Include the login's permissions and any modules or extensions you had installed.
+      description: What you ran and how, with the login's permissions and any modules or extensions installed.
     validations:
       required: true
   - type: textarea
@@ -59,7 +59,7 @@ body:
   - type: textarea
     id: actual
     attributes:
-      label: What happened, with any relevant output
+      label: What happened, with any output
       render: text
     validations:
       required: true
@@ -68,5 +68,5 @@ body:
     attributes:
       label: Before you submit
       options:
-        - label: I removed credentials, real server names, private data and anything sensitive from this report.
+        - label: I removed credentials, real server names and private data from this report.
           required: true

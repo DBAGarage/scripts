@@ -1,6 +1,6 @@
 # PostgreSQL
 
-Scripts for PostgreSQL DBAs, grouped by topic. Each script says in its header whether it only reads or makes changes, which versions it supports, and what it needs.
+Scripts for PostgreSQL DBAs, grouped by topic. Each header says whether the script only reads or makes changes, the versions it supports and what it needs.
 
 | Folder | What is in it |
 |---|---|
